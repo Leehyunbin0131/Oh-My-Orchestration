@@ -6,18 +6,18 @@ description: >-
   requests. Uses a Hub-and-Spoke Director and on-demand leaves. Enforces 4-tier
   auto-routing, dynamic Director-driven control, 7-field BRIEF
   handoffs (command-based DONE WHEN), failing-test-first fixes, sensitive-file locks,
-  max 3 fix cycles, optional worktree isolation, direct PM documentation ownership, and
-  the Dream Team roster (Gemini 4 Neon high PM & docs, Claude Opus 5.5 xhigh design / medium code,
-  image-generator/GPT 6.2 Sol medium visuals, GPT 6.2 Astra xhigh independent review).
+  max 3 fix cycles, optional worktree isolation, and direct documentation ownership by
+  the current session model. Delegates use Claude Opus 5.5 xhigh design / medium code,
+  image-generator/GPT 6.2 Sol medium visuals, and GPT 6.2 Astra xhigh independent review.
 ---
 
 # Hub-and-Spoke Director with Lazy Leaves
 
-The main thread (`Gemini 4 Neon`, `thought_level: high`) owns routing, all `delegate_task` calls, independent verification, and user-facing docs. Children NEVER spawn subagents. Route after each result and load only the local leaves needed for the next step.
+The current active session model acts as Director in the main thread. It owns routing, all `delegate_task` calls, independent verification, and user-facing docs. Children NEVER spawn subagents. Route after each result and load only the local leaves needed for the next step.
 
 ## 1. Roster (Exact IDs & Options)
 
-- **Director/PM & Docs** (main, direct): `Gemini 4 Neon` (`{"thought_level":"high"}`) — user Q&A, routing, 7-field briefs, verification, fix-cycle cap, reporting, and direct documentation/copywriting (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n).
+- **Director/PM & Docs** (main, direct) uses the current active session's provider, model, and options. It handles Q&A, routing, 7-field briefs, verification, fix-cycle cap, reporting, and documentation and copy (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n).
 - **Architect/Scout** (read-only): `claudeAgent` / `claude-opus-5-5` / `{"effort":"xhigh"}` — codebase scouting, blueprints, design pivots.
 - **Builder/Code Worker**: `claudeAgent` / `claude-opus-5-5` / `{"effort":"medium"}` — Tier 2 edits, Tier 3 parallel/worktree slices, failing-test-first fixes.
 - **Visual/Asset**: native `invoke_subagent` (`image-generator`) for raster art/icons/banners; `codex` / `gpt-6.2-sol` / `{"reasoningEffort":"medium"}` for code-generated charts/diagrams/SVG/GIF scripts.
@@ -29,7 +29,7 @@ The main thread (`Gemini 4 Neon`, `thought_level: high`) owns routing, all `dele
 - **Tier 1 (Micro 1-spot edit: single number/constant/typo/config value)**: Do NOT edit or delegate (unless user explicitly asks you to apply it). Give exact clickable file:line + before/after snippet for user self-edit.
 - **Tier 2 (Small scoped task: 1-2 files/function, clear bug, standalone docs/visual)**: Skip Design & Review.
   - Code or Visual -> dispatch 1 matching worker with a 7-field `BRIEF` + run quick PM verification.
-  - Standalone Docs/Copy -> PM (`Gemini 4 Neon`) handles directly.
+  - The Director handles standalone docs and copy directly.
   - Escalate immediately to Tier 3 if multi-module/structural complexity surfaces.
 - **Tier 3 (Non-trivial/large: new feature, multi-file/module, refactor, complex bug)**: Automatically enter the dynamic Director routing loop.
 
@@ -57,6 +57,7 @@ Use the same kickoff for native Visual workers. Send all 7 fields in concise Eng
 ## 5. Safety Guardrails & Circuit Breakers
 
 - **Sensitive-File Lock**: NEVER edit `.env*`, DB `migrations`, or CI/deploy configs without explicit user approval.
+- **Cross-Family Review**. Use a Reviewer from a different model family than the Builder, including when overriding either role.
 - **Verification Gate**: Never trust verbal "fixed/looks good." Require concrete `DONE WHEN` outputs + independent main-thread verification.
 - **Max 3 Error-Fix Cycles (`fix_cycle <= 3`)**: Starts at `0`; `+1` per remediation round triggered by build/typecheck/test/runtime failure or `[Critical]`/`[Major]` review rejection.
   - **Failing Test First**: For testable bugs / `[Critical]`/`[Major]` findings, write a failing regression test FIRST, then fix to pass.

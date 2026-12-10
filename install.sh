@@ -2,7 +2,6 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILLS_ROOT="${GEMINI_SKILLS_DIR:-$HOME/.gemini/config/skills}"
 
 INSTALL_ORCH=1
 INSTALL_DOCS=0
@@ -11,7 +10,10 @@ usage() {
   cat <<'EOF'
 Usage: ./install.sh [OPTIONS]
 
-Install Oh-My-Orchestration skills into ~/.gemini/config/skills/ (or $GEMINI_SKILLS_DIR).
+Install Oh-My-Orchestration skills into ~/.claude/skills/, ~/.codex/skills/,
+and each detected T3 Code Antigravity profile's config/skills/ directory.
+Set T3CODE_HOME for a custom T3 Code home (default: ~/.t3).
+Set GEMINI_SKILLS_DIR to install into a single directory.
 
 Options:
   (default)       Install my-orchestration, its library, and all omo-* skills
@@ -47,10 +49,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 install_skill() {
-  local name="$1"
+  local skills_root="$1"
+  local name="$2"
   local src_dir="$SCRIPT_DIR/skills/$name"
   local src="$src_dir/SKILL.md"
-  local dest_dir="$SKILLS_ROOT/$name"
+  local dest_dir="$skills_root/$name"
   local dest="$dest_dir/SKILL.md"
 
   if [[ ! -f "$src" ]]; then
@@ -70,14 +73,36 @@ install_skill() {
   echo "Installed $name skill to $dest"
 }
 
-if [[ "$INSTALL_ORCH" -eq 1 ]]; then
-  install_skill "my-orchestration"
-  for skill_dir in "$SCRIPT_DIR"/skills/omo-*/; do
-    skill_dir="${skill_dir%/}"
-    install_skill "${skill_dir##*/}"
+if [[ -n "${GEMINI_SKILLS_DIR:-}" ]]; then
+  skills_roots=("$GEMINI_SKILLS_DIR")
+else
+  skills_roots=("$HOME/.claude/skills" "$HOME/.codex/skills")
+  for profile_config in "${T3CODE_HOME:-$HOME/.t3}"/userdata/providers/antigravity/*/config; do
+    if [[ -d "$profile_config" ]]; then
+      skills_roots+=("$profile_config/skills")
+    fi
   done
 fi
 
-if [[ "$INSTALL_DOCS" -eq 1 ]]; then
-  install_skill "write-docs"
-fi
+for skills_root in "${skills_roots[@]}"; do
+  # T3 can link a profile's skills directory to a missing shared directory.
+  if [[ -L "$skills_root" && ! -e "$skills_root" ]]; then
+    link_target="$(readlink "$skills_root")"
+    if [[ "$link_target" != /* ]]; then
+      link_target="$(dirname "$skills_root")/$link_target"
+    fi
+    mkdir -p -- "$link_target"
+  fi
+
+  if [[ "$INSTALL_ORCH" -eq 1 ]]; then
+    install_skill "$skills_root" "my-orchestration"
+    for skill_dir in "$SCRIPT_DIR"/skills/omo-*/; do
+      skill_dir="${skill_dir%/}"
+      install_skill "$skills_root" "${skill_dir##*/}"
+    done
+  fi
+
+  if [[ "$INSTALL_DOCS" -eq 1 ]]; then
+    install_skill "$skills_root" "write-docs"
+  fi
+done

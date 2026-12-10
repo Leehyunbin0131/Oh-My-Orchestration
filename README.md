@@ -17,7 +17,18 @@ The Director classifies requests across four tiers, delegates to specialized mod
 
 ### Hub-and-Spoke Dynamic Routing
 
-![Hub-and-Spoke Dynamic Routing](./assets/dynamic-routing.png)
+```mermaid
+flowchart TD
+  Director["Director / PM & Docs<br/>Current active session model"]
+  Director <-->|Brief and evidence| Scout["Architect / Scout"]
+  Director <-->|Brief and evidence| Builder["Builder"]
+  Director <-->|Brief and evidence| Visual["Visual / Asset"]
+  Director <-->|Brief and evidence| Reviewer["Reviewer"]
+  Director -->|Re-evaluate| Result{Verification}
+  Result -->|Pass| Done["Sync docs and report"]
+  Result -->|Fix cycle 1–3| Director
+  Result -->|Blocker after cycle 3| Stop["Report blocker and options"]
+```
 
 The Director loads stage guidance from the [leaf routing matrix](./skills/my-orchestration/SKILL.md#7-lazy-leaf-routing). Each handoff starts with the [worker contract](./skills/my-orchestration/library/worker.md) and absolute paths to the selected leaves. Children execute their assigned work and return command evidence. The Director reruns review evidence and syncs docs at verified milestones or PR closeout.
 
@@ -31,20 +42,20 @@ Use `/omo-<name>` on hosts with slash skill invocation or `$omo-<name>` in Codex
 
 | Role | Provider | Model | Options | Scope |
 | :--- | :--- | :--- | :--- | :--- |
-| **Director / PM & Docs** | Main thread (`antigravity`) | `Gemini 4 Neon` | `{"thought_level": "high"}` | Routing, 7-field briefs, verification, fix-cycle cap, reporting, and direct docs/copywriting (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n) |
+| **Director / PM & Docs** | Active session provider | Current active session model | Session options | Routing, 7-field briefs, verification, fix-cycle cap, reporting, and direct docs and copy (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n) |
 | **Architect / Scout** | `claudeAgent` | `claude-opus-5-5` | `{"effort": "xhigh"}` | Read-only scouting, architecture blueprints, mid-flight design pivots |
 | **Code Worker / Builder** | `claudeAgent` | `claude-opus-5-5` | `{"effort": "medium"}` | Tier 2 edits, Tier 3 parallel/worktree slices, failing-test-first fixes |
 | **Visual / Asset Designer** | Native / `codex` | `image-generator` / `gpt-6.2-sol` | `--` / `{"reasoningEffort": "medium"}` | Raster art/icons/banners (`image-generator`); charts/SVG/GIF scripts (`gpt-6.2-sol`) |
 | **Playtester / Senior Reviewer** | `codex` | `gpt-6.2-astra` | `{"reasoningEffort": "xhigh"}` | Read-only independent cross-provider playtesting & test-quality audit |
 
-> **Why cross-family review?** Same-family reviewers share the builder's blind spots. Keeping design & implementation on **Claude (`Opus 5.5`)** while delegating independent, evidence-based review to **Codex (`GPT 6.2 Astra xhigh`)** — supervised neutrally by **Gemini (`Gemini 4 Neon`)** — prevents rubber-stamping and catches silent regressions without inflating speculative nitpicks.
+Use a Reviewer from a different model family than the Builder, including when overriding either role.
 
 ---
 
 ## Key Engineering Disciplines
 
 - **Mandatory 7-Field Handoff `BRIEF`**: Every child delegate starts with zero parent history. All briefs specify `BRIEF FOR`, `ROLE`, `GOAL`, `CONTEXT`, `DONE WHEN` (an executable exit-0 command or objective checklist — never an opinion), `DO NOT`, and `RETURN`. See [`templates/BRIEF.md`](./templates/BRIEF.md).
-- **Direct PM Docs (Clean Separation of Concerns)**: The Director/PM (`Gemini 4 Neon`) owns user-facing documentation directly without spawning a separate copywriter model. Documentation rules live cleanly in the optional [`skills/write-docs/SKILL.md`](./skills/write-docs/SKILL.md) skill rather than being coupled into `my-orchestration`.
+- **Direct PM Docs**. The Director owns user-facing documentation and copy. For documentation guidelines, see the optional [`write-docs` skill](./skills/write-docs/SKILL.md).
 - **Failing Test First**: When fixing testable bugs or `[Critical]`/`[Major]` review findings, builders write a failing regression test reproducing the issue *before* writing the fix.
 - **Evidence-Based Playtester Checklist**: `GPT 6.2 Astra` audits both **code and test quality** against empty/null inputs, huge boundaries, concurrency/race conditions, slow/failing I/O, Unicode/non-ASCII strings, auth/permission edge cases, and blueprint drift — reporting only reproducible defects or concrete test gaps (or `No issues found` when clean).
 - **Hard Circuit Breakers**:
@@ -68,7 +79,7 @@ Use `/omo-<name>` on hosts with slash skill invocation or `$omo-<name>` in Codex
 
 ## Installation
 
-### Global Install (Antigravity / T3 Code)
+### Global Install
 
 ```bash
 git clone https://github.com/Leehyunbin0131/Oh-My-Orchestration.git
@@ -79,18 +90,19 @@ cd Oh-My-Orchestration
 ./install.sh --docs-only  # Optional write-docs only
 ```
 
-Installed paths:
+The installer finds existing T3 Code Antigravity profiles and installs into each profile's skills directory. It also installs into the Claude Code and Codex skills directories.
 
 ```text
-~/.gemini/config/skills/my-orchestration/SKILL.md
-~/.gemini/config/skills/my-orchestration/library/
-~/.gemini/config/skills/omo-<name>/SKILL.md
-~/.gemini/config/skills/write-docs/SKILL.md        # when --with-docs / --all / --docs-only is used
+~/.t3/userdata/providers/antigravity/*/config/skills/
+~/.claude/skills/
+~/.codex/skills/
 ```
+
+Set `T3CODE_HOME` if T3 Code uses a custom home directory. If no Antigravity profile exists, the installer still installs into the Claude Code and Codex directories.
 
 ### Project-Local Install
 
-From this checkout, point the installer to your project's skills directory. Codex discovers repository-local skills in `.agents/skills/`.
+Set `GEMINI_SKILLS_DIR` to install into one directory. For a Codex project-local install, point it to the project's `.agents/skills/` directory.
 
 ```bash
 GEMINI_SKILLS_DIR="/absolute/path/to/project/.agents/skills" ./install.sh
@@ -130,7 +142,7 @@ Oh-My-Orchestration/
 
 ## Customization
 
-- **Swap models/providers**: Edit Section 1 (`Roster`) in [`skills/my-orchestration/SKILL.md`](./skills/my-orchestration/SKILL.md) (for example, switching Architect to `claude-fable-5-2` when available).
+- **Swap models/providers**. Select a session model to change the Director. To change a delegate, edit the [roster](./skills/my-orchestration/SKILL.md#1-roster-exact-ids--options).
 - **Customize documentation style**: Edit [`skills/write-docs/SKILL.md`](./skills/write-docs/SKILL.md) independently without touching orchestration rules.
 - **Change user-facing language**: Edit Section 6 (`Operations, Language & Overrides`) in `SKILL.md` if you prefer English or another language for user replies and documentation.
 - **Per-thread overrides**: Simply tell the Director in chat (e.g., *"use Tier 3 for this"* or *"use `xhigh` for the builder"*); per-thread overrides work without modifying `SKILL.md`.

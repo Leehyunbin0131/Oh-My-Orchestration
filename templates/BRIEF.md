@@ -2,7 +2,7 @@
 
 Child delegates in T3 Code start with zero parent conversation history. Replace `<skills-root>` with the absolute installed skills directory the child can read. Keep the worker contract as the first line and add 2–4 absolute leaf paths for the current role and task. The examples use the Director's [routing matrix](../skills/my-orchestration/SKILL.md#7-lazy-leaf-routing).
 
-The Director owns user-facing documentation and copy.
+The current active session model acts as Director and owns user-facing documentation and copy. Use a Reviewer from a different model family than the Builder, including when overriding either role.
 
 ---
 
