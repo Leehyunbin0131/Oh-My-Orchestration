@@ -198,7 +198,7 @@ flowchart LR
 
 | 역할 | 담당 주체 / 프로바이더 | 모델 및 추론 옵션 예시 | 파일 권한 | 핵심 책임 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Director / PM & Docs** | 메인 스레드 (직접 실행) | `Gemini 4 Neon` (`thought_level: high`) | 제어·검증·문서 쓰기 | 요구사항 정리, 4-Tier 라우팅, 7-필드 브리프 작성, 독립 검증, `README.md`·`docs/`·`CHANGELOG.md` 직접 작성 |
+| **Director / PM & Docs** | 메인 스레드 (직접 실행) | 현재 세션의 프로바이더·모델·옵션을 그대로 사용 (예: `claude-opus-5-5`, `Gemini 4 Neon`) | 제어·검증·문서 쓰기 | 요구사항 정리, 4-Tier 라우팅, 7-필드 브리프 작성, 독립 검증, `README.md`·`docs/`·`CHANGELOG.md` 직접 작성 |
 | **Architect / Scout** | `delegate_task` (`claudeAgent`) | `claude-opus-5-5` (`effort: xhigh`) | 읽기 전용 | 대규모 코드베이스 탐색, 변경 경계·리스크 분석, 설계안 작성, 구조 결함 시 설계 전환(Design Pivot) |
 | **Builder / Code Worker** | `delegate_task` (`claudeAgent`) | `claude-opus-5-5` (`effort: medium`) | 코드 쓰기 (선택적 Worktree) | Tier 2 단건 구현, Tier 3 병렬/Worktree 슬라이스 구현, 실패 테스트 우선(Failing-Test-First) 수정 |
 | **Visual / Asset Worker** | 네이티브 `image-generator` / `codex` | `image-generator` / `gpt-6.2-sol` (`reasoningEffort: medium`) | 산출물 생성 | 배너·아이콘 등 래스터 이미지 생성 또는 코드 기반 차트·SVG·다이어그램 스크립트 생성 |
