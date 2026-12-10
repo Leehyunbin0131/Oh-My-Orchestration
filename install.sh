@@ -14,8 +14,8 @@ Usage: ./install.sh [OPTIONS]
 Install Oh-My-Orchestration skills into ~/.gemini/config/skills/ (or $GEMINI_SKILLS_DIR).
 
 Options:
-  (default)       Install my-orchestration only (zero dependencies)
-  --with-docs     Install both my-orchestration and optional write-docs
+  (default)       Install my-orchestration, its library, and all omo-* skills
+  --with-docs     Install the core bundle and optional write-docs
   --all           Alias for --with-docs
   --docs-only     Install optional write-docs only
   -h, --help      Show this help message
@@ -48,7 +48,8 @@ done
 
 install_skill() {
   local name="$1"
-  local src="$SCRIPT_DIR/skills/$name/SKILL.md"
+  local src_dir="$SCRIPT_DIR/skills/$name"
+  local src="$src_dir/SKILL.md"
   local dest_dir="$SKILLS_ROOT/$name"
   local dest="$dest_dir/SKILL.md"
 
@@ -65,12 +66,16 @@ install_skill() {
     echo "Backed up existing $name/SKILL.md to $backup"
   fi
 
-  cp "$src" "$dest"
+  cp -RPp "$src_dir/." "$dest_dir/"
   echo "Installed $name skill to $dest"
 }
 
 if [[ "$INSTALL_ORCH" -eq 1 ]]; then
   install_skill "my-orchestration"
+  for skill_dir in "$SCRIPT_DIR"/skills/omo-*/; do
+    skill_dir="${skill_dir%/}"
+    install_skill "${skill_dir##*/}"
+  done
 fi
 
 if [[ "$INSTALL_DOCS" -eq 1 ]]; then

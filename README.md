@@ -1,8 +1,8 @@
 # Oh-My-Orchestration
 
-A compact, zero-dependency **dynamic multi-model orchestration skill** for **T3 Code** and **Antigravity**.
+A self-contained **Hub-and-Spoke Director with Lazy Leaves** for **T3 Code** and **Antigravity**. Codex can invoke each of the 30 `omo-*` skills directly.
 
-Instead of a rigid `Plan -> Build -> Review` waterfall, a lightweight central **Director/PM** classifies every incoming request across 4 tiers, dynamically routes engineering and visual work to specialized frontier models across providers, handles user-facing documentation directly, enforces command-verified handoffs and independent cross-family reviews, and halts cleanly at a hard **3-cycle circuit breaker**.
+The Director classifies requests across four tiers, delegates to specialized models across providers, verifies results, and owns documentation and copy. Each child reads the common worker contract and two to four task-specific leaves when it starts. The bundle includes 24 principles and the resources used by the 30 skills.
 
 > [!TIP]
 > **한국어 실전 블로그 가이드**: AI 코딩 에이전트 오케스트레이션의 개요, 장단점, 도구 생태계 비교(T3 Code · Orca · Paseo · Herdr 등), 세부 설계 원칙과 도입 로드맵은 [`docs/ai-agent-orchestration-guide-ko.md`](./docs/ai-agent-orchestration-guide-ko.md)에서 자세히 확인할 수 있습니다. 직접 설정하기 어렵다면 이 저장소 링크(`https://github.com/Leehyunbin0131/Oh-My-Orchestration`)를 사용 중인 코딩 에이전트에게 그대로 전달해 스킬 적용을 요청하시기 바랍니다.
@@ -15,9 +15,15 @@ Instead of a rigid `Plan -> Build -> Review` waterfall, a lightweight central **
 
 ![4-Tier Auto-Routing](./assets/auto-routing.png)
 
-### Hub-and-Spoke Dynamic Routing (Option A)
+### Hub-and-Spoke Dynamic Routing
 
 ![Hub-and-Spoke Dynamic Routing](./assets/dynamic-routing.png)
+
+The Director loads stage guidance from the [leaf routing matrix](./skills/my-orchestration/SKILL.md#7-lazy-leaf-routing). Each handoff starts with the [worker contract](./skills/my-orchestration/library/worker.md) and absolute paths to the selected leaves. Children execute their assigned work and return command evidence. The Director reruns review evidence and syncs docs at verified milestones or PR closeout.
+
+## Run a leaf directly
+
+Use `/omo-<name>` on hosts with slash skill invocation or `$omo-<name>` in Codex. For example, `/omo-how` explains a subsystem and `$omo-blast-radius` checks how a change could affect its callers. Each leaf is configured for explicit invocation and can also be read by path in a Director handoff.
 
 ---
 
@@ -68,8 +74,8 @@ Instead of a rigid `Plan -> Build -> Review` waterfall, a lightweight central **
 git clone https://github.com/Leehyunbin0131/Oh-My-Orchestration.git
 cd Oh-My-Orchestration
 
-./install.sh              # Core my-orchestration only (zero dependencies)
-./install.sh --with-docs  # Core my-orchestration + optional write-docs (alias: --all)
+./install.sh              # Director, library, and all 30 omo-* skills
+./install.sh --with-docs  # Core bundle and optional write-docs (alias: --all)
 ./install.sh --docs-only  # Optional write-docs only
 ```
 
@@ -77,18 +83,18 @@ Installed paths:
 
 ```text
 ~/.gemini/config/skills/my-orchestration/SKILL.md
+~/.gemini/config/skills/my-orchestration/library/
+~/.gemini/config/skills/omo-<name>/SKILL.md
 ~/.gemini/config/skills/write-docs/SKILL.md        # when --with-docs / --all / --docs-only is used
 ```
 
 ### Project-Local Install
 
-Copy the desired skill folder(s) directly into your repository's `.agents/skills/` directory:
+From this checkout, point the installer to your project's skills directory. Codex discovers repository-local skills in `.agents/skills/`.
 
 ```bash
-mkdir -p .agents/skills
-cp -r skills/my-orchestration .agents/skills/
-# Optional:
-cp -r skills/write-docs .agents/skills/
+GEMINI_SKILLS_DIR="/absolute/path/to/project/.agents/skills" ./install.sh
+# Include the optional documentation skill with --with-docs.
 ```
 
 ---
@@ -99,7 +105,7 @@ cp -r skills/write-docs .agents/skills/
 Oh-My-Orchestration/
 ├── README.md
 ├── LICENSE
-├── install.sh                          # Installs core skill (--with-docs / --all for write-docs)
+├── install.sh                          # Installs the core bundle and optional write-docs
 ├── assets/
 │   ├── auto-routing.png
 │   └── dynamic-routing.png
@@ -111,7 +117,9 @@ Oh-My-Orchestration/
 │       └── reviewer-readonly.md
 ├── skills/
 │   ├── my-orchestration/
-│   │   └── SKILL.md                    # Compact 71-line zero-dependency orchestration skill
+│   │   ├── SKILL.md                    # Director, routing matrix, and principle index
+│   │   └── library/                    # Worker contract, 24 principles, and MIT notices
+│   ├── omo-<name>/                    # 30 on-demand skills with their resources
 │   └── write-docs/
 │       └── SKILL.md                    # Optional decoupled documentation workflow skill
 └── templates/
@@ -129,4 +137,4 @@ Oh-My-Orchestration/
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE). Bundled upstream work is credited in the [library notice](./skills/my-orchestration/library/NOTICE.md).
