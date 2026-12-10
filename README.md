@@ -61,7 +61,8 @@ Use a Reviewer from a different model family than the Builder, including when ov
 - **Hard Circuit Breakers**:
   - **Max 3 Error-Fix Cycles** (`1/3 Targeted Fix` -> `2/3 Root-Cause Pivot` -> `3/3 Final Controlled Attempt` -> **Hard Stop & Human Escalation**).
   - **Sensitive-File Lock**: `.env*`, DB `migrations`, and CI/deploy configs cannot be edited without explicit human approval.
-  - **Autonomous Handoff Cap**: Max 4 unattended agent-to-agent handoffs without checking in with the user.
+  - **Autonomous Handoff Cap**: Max 6 unattended `delegate_task` handoffs (one Scout -> Design -> Build -> Review pass plus one fix round) before checking in with the user.
+- **Explicit Tier Boundaries**: Tier 2 covers 1–2 files in one module with a known cause. Work that needs 3+ files, crosses modules, changes an interface, or has an unknown root cause goes to Tier 3. A scout can de-escalate Tier 3 to Tier 2, a failed Tier 2 check counts as fix cycle 1, and every Tier 3 production-code change gets an independent cross-family review.
 - **Worktree & Resource Hygiene**: At most 1 writer on the main checkout for overlapping paths; use `isolation: "worktree"` for large independent parallel features and keep concurrent builders lean (<= 2–3) to avoid MCP/RAM bloat.
 - **Language Separation**: All internal briefs, blueprints, reports, and reviews stay strictly in concise English for token efficiency and technical precision; user-facing replies and docs default to natural Korean (easily customizable in `SKILL.md`).
 

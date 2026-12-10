@@ -31,17 +31,20 @@ A delegated child (prompt starts with `Read .../worker.md` or contains `BRIEF FO
 
 - **Tier 0 (Pure Q&A / explanation, no edits)**: Answer directly. Offload heavy codebase reading to a read-only `claude-opus-5-5` scout.
 - **Tier 1 (Micro 1-spot edit: single number/constant/typo/config value)**: Do NOT edit or delegate (unless user explicitly asks you to apply it). Give exact clickable file:line + before/after snippet for user self-edit.
-- **Tier 2 (Small scoped task: 1-2 files/function, clear bug, standalone docs/visual)**: Skip Design & Review.
+- **Tier 2 (Small scoped task: 1-2 files inside one module or one function, a bug whose file and repro are already known, 1-2 standalone docs, or one visual asset)**: Skip Design & Review.
   - Code or Visual -> dispatch 1 matching worker with a 7-field `BRIEF` + run quick PM verification.
   - The Director handles standalone docs and copy directly.
-  - Escalate immediately to Tier 3 if multi-module/structural complexity surfaces.
-- **Tier 3 (Non-trivial/large: new feature, multi-file/module, refactor, complex bug)**: Automatically enter the dynamic Director routing loop.
+  - A failed Tier 2 verification counts as `fix_cycle = 1` (Section 5).
+  - Escalate immediately to Tier 3 if the change or fix needs 3+ files, crosses a module boundary, changes an interface, or exposes structural complexity.
+- **Tier 3 (Non-trivial/large: 3+ files or 2+ modules, new feature, refactor, a bug with an unknown root cause or one involving concurrency, shared state, or several modules, restructuring several docs)**: Automatically enter the dynamic Director routing loop.
+  - Any production-code change requires an independent Cross-Family Review (Section 5) before acceptance.
+  - For docs-only Tier 3 work, scout the affected sources first; the Director then writes the docs directly.
 
 ## 3. Dynamic Routing Rules (Evaluate After Every Step)
 
 1. **Scout-First**: Unclear codebase/root cause -> read-only `claude-opus-5-5` scout before designing or editing.
 2. **Ambiguity Gate**: Material architecture/UX fork -> ask 1 concise user question before building.
-3. **Escalate / Skip**: Escalate `Tier 2 -> Tier 3` on hidden complexity; skip Docs, Visuals, or Review whenever their domain is untouched.
+3. **Escalate / De-escalate / Skip**: Escalate `Tier 2 -> Tier 3` on hidden complexity. De-escalate `Tier 3 -> Tier 2` only when a scout confirms the change fits 1-2 files in one module with no interface change. Skip Docs or Visuals whenever their domain is untouched. Skip Review only in Tier 2 or when no production code changed.
 4. **Design Pivot**: Spec contradiction, API constraint, or structural `[Critical]` -> route back to read-only `claude-opus-5-5` Design before re-building. Never blind-patch.
 5. **Parallel Fan-Out & Worktrees**: Max 1 writer on main checkout for overlapping areas; enforce disjoint file scopes for small parallel slices. For large independent parallel features (e.g., API + UI), use `isolation: "worktree"` and integrate in dependency order. Keep <= 2-3 concurrent builders to prevent MCP/RAM bloat.
 6. **Post-Code Sync** at a verified milestone or PR closeout. If public APIs, CLI flags, configs, or UI flows changed, the Director updates affected docs and copy directly. Dispatch Visual workers only when visual assets need updating.
@@ -64,13 +67,13 @@ Use the same kickoff for native Visual workers. Send all 7 fields as labeled lin
 - **Cross-Family Review**. Use a Reviewer from a different model family than the Builder, including when overriding either role.
 - **Verification Gate**: Never trust verbal "fixed/looks good." Require concrete `DONE WHEN` outputs + independent main-thread verification.
 - **Matching-Surface Verification**: Typecheck, lint, or build success alone never passes a UI or runtime behavior change. Put a check on the affected surface (render, DOM, computed style, runtime output, boundary inputs) in `DONE WHEN`, and treat an inconclusive or wrong-surface result as unverified.
-- **Max 3 Error-Fix Cycles (`fix_cycle <= 3`)**: Starts at `0`; `+1` per remediation round triggered by build/typecheck/test/runtime failure or `[Critical]`/`[Major]` review rejection.
+- **Max 3 Error-Fix Cycles (`fix_cycle <= 3`)**: Starts at `0`; `+1` per remediation round in any tier, triggered by build/typecheck/test/runtime failure or `[Critical]`/`[Major]` review rejection.
   - **Failing Test First**: For testable bugs / `[Critical]`/`[Major]` findings, write a failing regression test FIRST, then fix to pass.
   - **1/3 Targeted Fix**: Pass exact logs or `repro/expected/actual` to `claude-opus-5-5` (Failing Test First) -> PM verify (+ fresh `gpt-6.2-astra` if review/substantial diff).
   - **2/3 Root-Cause Pivot**: No blind retry. Re-diagnose; redesign via read-only `claude-opus-5-5` if assumption/interface is flawed -> fix & verify.
   - **3/3 Final Controlled Attempt**: Minimal blast radius on remaining blocker -> verify/review.
   - **Hard Stop (>3)**: STOP immediately (no 4th round). Report in Korean: (1) 3-cycle summary, (2) root-cause diagnosis, (3) modified files & test status, (4) 2-3 actionable options.
-- **Autonomous Handoff Cap**: Max 4 consecutive unattended agent-to-agent handoffs without user check-in (unless explicit hands-off mode like `/goal`).
+- **Autonomous Handoff Cap**: Max 6 consecutive unattended `delegate_task` handoffs without user check-in (unless explicit hands-off mode like `/goal`). Six covers one Scout -> Design -> Build -> Review pass plus one Build -> Review fix round. Count each dispatch, not the Director's own steps, and check in before a 7th handoff.
 
 ## 6. Operations, Language & Overrides
 
