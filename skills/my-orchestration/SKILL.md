@@ -3,7 +3,9 @@ name: my-orchestration
 description: >-
   ALWAYS activate automatically for ANY coding, bug-fix, refactoring, feature, docs, or
   engineering task (even without mentioning orchestration) and explicit orchestration
-  requests. Uses a Hub-and-Spoke Director and on-demand leaves. Enforces 4-tier
+  requests in the main session. Do NOT activate in a delegated child worker thread whose
+  prompt starts with `Read .../worker.md` or contains `BRIEF FOR:`; that worker follows
+  only worker.md and its listed leaves. Uses a Hub-and-Spoke Director and on-demand leaves. Enforces 4-tier
   auto-routing, dynamic Director-driven control, 7-field BRIEF
   handoffs (command-based DONE WHEN), failing-test-first fixes, sensitive-file locks,
   max 3 fix cycles, optional worktree isolation, and direct documentation ownership by
@@ -14,12 +16,14 @@ description: >-
 # Hub-and-Spoke Director with Lazy Leaves
 
 The current active session model acts as Director in the main thread. It owns routing, all `delegate_task` calls, independent verification, and user-facing docs. Children NEVER spawn subagents. Route after each result and load only the local leaves needed for the next step.
+A delegated child (prompt starts with `Read .../worker.md` or contains `BRIEF FOR:`) is not the Director: it ignores this file and follows `worker.md` plus its listed leaves.
 
 ## 1. Roster (Exact IDs & Options)
 
 - **Director/PM & Docs** (main, direct) uses the current active session's provider, model, and options. It handles Q&A, routing, 7-field briefs, verification, fix-cycle cap, reporting, and documentation and copy (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n).
 - **Architect/Scout** (read-only): `claudeAgent` / `claude-opus-5-5` / `{"effort":"xhigh"}` — codebase scouting, blueprints, design pivots.
 - **Builder/Code Worker**: `claudeAgent` / `claude-opus-5-5` / `{"effort":"medium"}` — Tier 2 edits, Tier 3 parallel/worktree slices, failing-test-first fixes.
+  - Exception: for a Tier 3 multi-file redesign or complex state change, the Director may raise one step to `{"effort":"high"}`.
 - **Visual/Asset**: native `invoke_subagent` (`image-generator`) for raster art/icons/banners; `codex` / `gpt-6.2-sol` / `{"reasoningEffort":"medium"}` for code-generated charts/diagrams/SVG/GIF scripts.
 - **Playtester/Senior Reviewer** (read-only): `codex` / `gpt-6.2-astra` / `{"reasoningEffort":"xhigh"}` — independent cross-provider playtesting, bug & test-quality review.
 
@@ -47,7 +51,7 @@ The current active session model acts as Director in the main thread. It owns ro
 
 Children see ZERO parent history. Resolve `<skills-root>` to the absolute parent directory of this skill's folder, available in the child environment.
 Start every `delegate_task` kickoff with `Read <skills-root>/my-orchestration/library/worker.md`. Follow with 2–4 separate `Read <absolute-path>` lines for the current stage's leaves from Section 7.
-Use the same kickoff for native Visual workers. Send all 7 fields in concise English immediately after the preamble.
+Use the same kickoff for native Visual workers. Send all 7 fields as labeled lines (`BRIEF FOR: ...`) in concise English immediately after the preamble.
 `BRIEF FOR` (provider/model) | `ROLE` | `GOAL` (1 sentence) | `CONTEXT` (files/decisions/blueprint/diff) | `DONE WHEN` (exit-0 command or objective checklist — NEVER an opinion) | `DO NOT` (forbidden paths/commands + "Do NOT spawn subagents") | `RETURN` (exact structured English report).
 
 - **Architect/Scout**: Return file/function boundaries, risks, and executable verification commands.
@@ -59,6 +63,7 @@ Use the same kickoff for native Visual workers. Send all 7 fields in concise Eng
 - **Sensitive-File Lock**: NEVER edit `.env*`, DB `migrations`, or CI/deploy configs without explicit user approval.
 - **Cross-Family Review**. Use a Reviewer from a different model family than the Builder, including when overriding either role.
 - **Verification Gate**: Never trust verbal "fixed/looks good." Require concrete `DONE WHEN` outputs + independent main-thread verification.
+- **Matching-Surface Verification**: Typecheck, lint, or build success alone never passes a UI or runtime behavior change. Put a check on the affected surface (render, DOM, computed style, runtime output, boundary inputs) in `DONE WHEN`, and treat an inconclusive or wrong-surface result as unverified.
 - **Max 3 Error-Fix Cycles (`fix_cycle <= 3`)**: Starts at `0`; `+1` per remediation round triggered by build/typecheck/test/runtime failure or `[Critical]`/`[Major]` review rejection.
   - **Failing Test First**: For testable bugs / `[Critical]`/`[Major]` findings, write a failing regression test FIRST, then fix to pass.
   - **1/3 Targeted Fix**: Pass exact logs or `repro/expected/actual` to `claude-opus-5-5` (Failing Test First) -> PM verify (+ fresh `gpt-6.2-astra` if review/substantial diff).
@@ -81,7 +86,7 @@ Add relevant principles from Section 8 within the 2–4 leaf limit. When a leaf 
 
 | Task | Architect / Scout | Builder | Reviewer |
 | --- | --- | --- | --- |
-| Feature | [omo-architect](../omo-architect/SKILL.md), [omo-how](../omo-how/SKILL.md) | [omo-tdd](../omo-tdd/SKILL.md), `principle-test-behavior-not-implementation` | [omo-interrogate](../omo-interrogate/SKILL.md), [omo-blast-radius](../omo-blast-radius/SKILL.md) |
+| Feature | [omo-architect](../omo-architect/SKILL.md), [omo-how](../omo-how/SKILL.md) | `principle-prove-it-works` by default; add [omo-tdd](../omo-tdd/SKILL.md) or `principle-model-the-domain` with `principle-test-behavior-not-implementation` for logic, state, or testable behavior; add `principle-experience-first` for UI, theme, static-page, or UX work | [omo-interrogate](../omo-interrogate/SKILL.md), [omo-blast-radius](../omo-blast-radius/SKILL.md) |
 | Bug Fix | [omo-why](../omo-why/SKILL.md), [omo-blast-radius](../omo-blast-radius/SKILL.md) | [omo-tdd](../omo-tdd/SKILL.md), [omo-fix-ci](../omo-fix-ci/SKILL.md) for CI or [omo-how](../omo-how/SKILL.md) for local bugs | [omo-interrogate](../omo-interrogate/SKILL.md), [omo-blast-radius](../omo-blast-radius/SKILL.md) |
 | Refactor | [omo-architect](../omo-architect/SKILL.md), [omo-blast-radius](../omo-blast-radius/SKILL.md) | [omo-deslop](../omo-deslop/SKILL.md), [omo-how](../omo-how/SKILL.md) | [omo-interrogate](../omo-interrogate/SKILL.md), [omo-blast-radius](../omo-blast-radius/SKILL.md) |
 | Perf / Control / Eval | [omo-how](../omo-how/SKILL.md), `principle-explain-the-number` | `principle-prove-it-works` plus [omo-benchmark-checklist](../omo-benchmark-checklist/SKILL.md) for perf, [omo-create-verification-skill](../omo-create-verification-skill/SKILL.md) for control, [omo-no-prose](../omo-no-prose/SKILL.md) for prose ablation, or `principle-explain-the-number` for other evals | [omo-interrogate](../omo-interrogate/SKILL.md), `principle-explain-the-number` |
