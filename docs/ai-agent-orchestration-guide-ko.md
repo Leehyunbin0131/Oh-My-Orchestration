@@ -211,7 +211,7 @@ flowchart LR
 3. **문서화와 최종 보고는 Director가 직접 소유합니다**: 전체 의사결정 맥락과 최종 검증 결과를 보유한 메인 스레드가 문서 동기화를 직접 수행하므로, 별도 문서 에이전트로의 중복 컨텍스트 전달 비용이 사라집니다.
 
 > [!TIP]
-> 이 프리셋의 실제 규칙 파일과 설치 스크립트는 이 저장소의 [`skills/my-orchestration/SKILL.md`](../skills/my-orchestration/SKILL.md), 선택형 문서화 스킬 [`skills/write-docs/SKILL.md`](../skills/write-docs/SKILL.md), 설치 스크립트 [`install.sh`](../install.sh)에서 바로 확인할 수 있습니다. 시각 아키텍처 다이어그램은 [`assets/auto-routing.png`](../assets/auto-routing.png) 및 [`assets/dynamic-routing.png`](../assets/dynamic-routing.png)에 수록되어 있습니다.
+> 이 프리셋의 실제 규칙 파일과 설치 스크립트는 이 저장소의 [`skills/my-orchestration/SKILL.md`](../skills/my-orchestration/SKILL.md)와 설치 스크립트 [`install.sh`](../install.sh)에서 바로 확인할 수 있습니다. 시각 아키텍처 다이어그램은 [`assets/auto-routing.png`](../assets/auto-routing.png) 및 [`assets/dynamic-routing.png`](../assets/dynamic-routing.png)에 수록되어 있습니다.
 
 ---
 

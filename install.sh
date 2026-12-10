@@ -3,9 +3,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-INSTALL_ORCH=1
-INSTALL_DOCS=0
-
 usage() {
   cat <<'EOF'
 Usage: ./install.sh [OPTIONS]
@@ -17,25 +14,12 @@ Set GEMINI_SKILLS_DIR to install into a single directory.
 
 Options:
   (default)       Install my-orchestration, its library, and all omo-* skills
-  --with-docs     Install the core bundle and optional write-docs
-  --all           Alias for --with-docs
-  --docs-only     Install optional write-docs only
   -h, --help      Show this help message
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --with-docs|--all)
-      INSTALL_ORCH=1
-      INSTALL_DOCS=1
-      shift
-      ;;
-    --docs-only)
-      INSTALL_ORCH=0
-      INSTALL_DOCS=1
-      shift
-      ;;
     -h|--help)
       usage
       exit 0
@@ -94,15 +78,9 @@ for skills_root in "${skills_roots[@]}"; do
     mkdir -p -- "$link_target"
   fi
 
-  if [[ "$INSTALL_ORCH" -eq 1 ]]; then
-    install_skill "$skills_root" "my-orchestration"
-    for skill_dir in "$SCRIPT_DIR"/skills/omo-*/; do
-      skill_dir="${skill_dir%/}"
-      install_skill "$skills_root" "${skill_dir##*/}"
-    done
-  fi
-
-  if [[ "$INSTALL_DOCS" -eq 1 ]]; then
-    install_skill "$skills_root" "write-docs"
-  fi
+  install_skill "$skills_root" "my-orchestration"
+  for skill_dir in "$SCRIPT_DIR"/skills/omo-*/; do
+    skill_dir="${skill_dir%/}"
+    install_skill "$skills_root" "${skill_dir##*/}"
+  done
 done
