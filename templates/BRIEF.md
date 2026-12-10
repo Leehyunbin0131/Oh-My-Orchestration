@@ -2,7 +2,7 @@
 
 Child delegates in T3 Code start with zero parent conversation history. Replace `<skills-root>` with the absolute installed skills directory the child can read. Keep the worker contract as the first line and add 2–4 absolute leaf paths for the current role and task. The examples use the Director's [routing matrix](../skills/my-orchestration/SKILL.md#7-lazy-leaf-routing).
 
-The current active session model acts as Director and owns user-facing documentation and copy. Use a Reviewer from a different model family than the Builder, including when overriding either role.
+The current active session model acts as Director and owns user-facing documentation and copy. Take each role's provider, model, and options from [`models.md`](../skills/my-orchestration/models.md). Use a Reviewer from a different model family than the change's author (the Builder, or the Director when it edited directly), including when overriding any role. Delegate only for context isolation or independent review; the Director makes small edits directly.
 
 ---
 
@@ -43,14 +43,14 @@ RETURN:    English summary: files changed, exact verification command outputs, a
 
 ---
 
-## 3. Playtester / Senior Reviewer (`codex` / `gpt-6.2-astra`, `reasoningEffort: xhigh`, read-only)
+## 3. Playtester / Senior Reviewer (`codex` / `gpt-6.2-astra`, `reasoningEffort: xhigh` for R2+, `medium` for R1 without a test, read-only)
 
 ```text
 Read <skills-root>/my-orchestration/library/worker.md
 Read <skills-root>/omo-interrogate/SKILL.md
 Read <skills-root>/omo-blast-radius/SKILL.md
 
-BRIEF FOR: codex / gpt-6.2-astra (reasoningEffort: xhigh)
+BRIEF FOR: codex / gpt-6.2-astra (reasoningEffort: xhigh for R2+, medium for R1 without a test)
 ROLE:      playtester / senior reviewer (read-only)
 GOAL:      Independently verify this change for real bugs, edge-case failures, and test-quality gaps.
 CONTEXT:   <task goal, blueprint summary, git diff or changed file list>

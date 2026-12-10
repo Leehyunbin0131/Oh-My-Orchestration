@@ -47,11 +47,14 @@ install_skill() {
 
   mkdir -p "$dest_dir"
 
-  if [[ -f "$dest" ]] && ! cmp -s "$src" "$dest"; then
-    local backup="${dest}.bak.$(date +%Y%m%d%H%M%S)"
-    cp "$dest" "$backup"
-    echo "Backed up existing $name/SKILL.md to $backup"
-  fi
+  local file backup
+  for file in SKILL.md models.md; do
+    if [[ -f "$src_dir/$file" && -f "$dest_dir/$file" ]] && ! cmp -s "$src_dir/$file" "$dest_dir/$file"; then
+      backup="$dest_dir/$file.bak.$(date +%Y%m%d%H%M%S)"
+      cp "$dest_dir/$file" "$backup"
+      echo "Backed up existing $name/$file to $backup"
+    fi
+  done
 
   cp -RPp "$src_dir/." "$dest_dir/"
   echo "Installed $name skill to $dest"

@@ -198,20 +198,20 @@ flowchart LR
 
 | 역할 | 담당 주체 / 프로바이더 | 모델 및 추론 옵션 예시 | 파일 권한 | 핵심 책임 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Director / PM & Docs** | 메인 스레드 (직접 실행) | 현재 세션의 프로바이더·모델·옵션을 그대로 사용 (예: `claude-opus-5-5`, `Gemini 4 Neon`) | 제어·검증·문서 쓰기 | 요구사항 정리, 4-Tier 라우팅, 7-필드 브리프 작성, 독립 검증, `README.md`·`docs/`·`CHANGELOG.md` 직접 작성 |
+| **Director / PM & Docs** | 메인 스레드 (직접 실행) | 현재 세션의 프로바이더·모델·옵션을 그대로 사용 (예: `claude-opus-5-5`, `Gemini 4 Neon`) | 제어·검증·직접 수정 | 요구사항 정리, 위험도 기반 라우팅, 7-필드 브리프 작성, 독립 검증, 위임할 가치가 없는 작은 수정, `README.md`·`docs/`·`CHANGELOG.md` 직접 작성 |
 | **Architect / Scout** | `delegate_task` (`claudeAgent`) | `claude-opus-5-5` (`effort: xhigh`) | 읽기 전용 | 대규모 코드베이스 탐색, 변경 경계·리스크 분석, 설계안 작성, 구조 결함 시 설계 전환(Design Pivot) |
-| **Builder / Code Worker** | `delegate_task` (`claudeAgent`) | `claude-opus-5-5` (`effort: medium`) | 코드 쓰기 (선택적 Worktree) | Tier 2 단건 구현, Tier 3 병렬/Worktree 슬라이스 구현, 실패 테스트 우선(Failing-Test-First) 수정 |
+| **Builder / Code Worker** | `delegate_task` (`claudeAgent`) | `claude-opus-5-5` (`effort: medium`) | 코드 쓰기 (선택적 Worktree) | 큰 수정이나 병렬 수정, Worktree 슬라이스 구현, 실패 테스트 우선(Failing-Test-First) 수정 |
 | **Visual / Asset Worker** | 네이티브 `image-generator` / `codex` | `image-generator` / `gpt-6.2-sol` (`reasoningEffort: medium`) | 산출물 생성 | 배너·아이콘 등 래스터 이미지 생성 또는 코드 기반 차트·SVG·다이어그램 스크립트 생성 |
-| **Playtester / Senior Reviewer** | `delegate_task` (`codex`) | `gpt-6.2-astra` (`reasoningEffort: xhigh`) | 읽기 전용 | 교차 프로바이더 독립 리뷰, 엣지 케이스 결함 재현, 테스트 회귀 방어력 감사 |
+| **Playtester / Senior Reviewer** | `delegate_task` (`codex`) | `gpt-6.2-astra` (R2 이상은 `reasoningEffort: xhigh`, 테스트 없는 R1은 `medium`) | 읽기 전용 | 교차 프로바이더 독립 리뷰, 엣지 케이스 결함 재현, 테스트 회귀 방어력 감사 |
 
 이 구성의 핵심 설계 의도는 세 가지입니다.
 
 1. **같은 모델 계열이라도 추론 강도를 분리합니다**: 탐색·설계(`xhigh`)와 명세 기반 구현(`medium`)의 추론 강도를 다르게 지정하여, 설계 정확도는 높이고 구현 단계의 지연과 비용을 줄입니다.
-2. **구현과 리뷰의 프로바이더를 교차합니다**: 구현은 `claudeAgent` 계열이 담당하고, 최종 리뷰는 `codex` 계열이 독립된 컨텍스트에서 수행하여 동일 모델 편향을 차단합니다.
+2. **구현과 리뷰의 프로바이더를 교차합니다**: 리뷰는 항상 변경을 만든 쪽(Builder, 또는 직접 수정한 Director)과 다른 계열의 모델이 독립된 컨텍스트에서 수행하여 동일 모델 편향을 차단합니다. 기본 구성에서는 구현을 `claudeAgent` 계열이, 리뷰를 `codex` 계열이 맡습니다.
 3. **문서화와 최종 보고는 Director가 직접 소유합니다**: 전체 의사결정 맥락과 최종 검증 결과를 보유한 메인 스레드가 문서 동기화를 직접 수행하므로, 별도 문서 에이전트로의 중복 컨텍스트 전달 비용이 사라집니다.
 
 > [!TIP]
-> 이 프리셋의 실제 규칙 파일과 설치 스크립트는 이 저장소의 [`skills/my-orchestration/SKILL.md`](../skills/my-orchestration/SKILL.md)와 설치 스크립트 [`install.sh`](../install.sh)에서 바로 확인할 수 있습니다. 시각 아키텍처 다이어그램은 [`assets/auto-routing.png`](../assets/auto-routing.png) 및 [`assets/dynamic-routing.png`](../assets/dynamic-routing.png)에 수록되어 있습니다.
+> 이 프리셋의 실제 규칙 파일과 설치 스크립트는 이 저장소의 [`skills/my-orchestration/SKILL.md`](../skills/my-orchestration/SKILL.md)와 설치 스크립트 [`install.sh`](../install.sh)에서 바로 확인할 수 있습니다. 시각 아키텍처 다이어그램은 [`assets/auto-routing.png`](../assets/auto-routing.png) 및 [`assets/dynamic-routing.png`](../assets/dynamic-routing.png)에 수록되어 있습니다. `auto-routing.png`는 [`assets/src/auto-routing.py`](../assets/src/auto-routing.py)로 다시 생성할 수 있습니다.
 
 ---
 
@@ -219,18 +219,41 @@ flowchart LR
 
 도구를 설치하고 모델만 배치한다고 오케스트레이션이 안정적으로 동작하지는 않습니다. 실전에서 무한 수정 루프, 명세 이탈, 파일 충돌을 막으려면 아래 **6가지 제어 메커니즘**을 명시적으로 설계해야 합니다.
 
-### 5.1 4-Tier 자동 라우팅 (오버엔지니어링 방지)
+### 5.1 위험도 기반 라우팅 (오버엔지니어링 방지)
 
-작업 요청이 들어오면 Director는 무조건 멀티 에이전트를 띄우지 않고, 변경 범위와 불확실성에 따라 4단계 티어로 자동 분류합니다.
+작업 요청이 들어오면 Director는 무조건 멀티 에이전트를 띄우지 않습니다. 질문과 미세 수정이 아니면 먼저 위험도와 불확실성으로 분류합니다. 위험이 낮은 작업은 빠른 경로로 바로 처리하고, 나머지는 조건에 맞는 관문만 엽니다. 파일 수가 아니라 **틀렸을 때 무엇이 깨지는지**를 기준으로 삼기 때문에, 파일이 많아도 위험이 낮은 정리 작업은 가볍게 지나가고 파일이 적어도 위험한 변경은 반드시 리뷰를 거칩니다.
 
-| 티어 | 작업 유형 | 실행 경로 | 설계 / 리뷰 수행 여부 |
-| :--- | :--- | :--- | :--- |
-| **Tier 0** | 순수 질의·개념 설명·코드 해석 | 메인 스레드 직접 응답 (대규모 코드 읽기만 읽기 전용 Scout 오프로드) | 생략 |
-| **Tier 1** | 단일 위치 미세 수정 (상수·오타·설정값 1곳) | 직접 편집·위임 생략, `파일:라인`과 변경 전/후 스니펫 안내 (명시적 적용 요청 시에만 편집) | 생략 |
-| **Tier 2** | 소규모 명확한 작업 (한 모듈 안의 1~2개 파일, 원인 파일과 재현 조건이 이미 분명한 버그, 단독 문서 1~2개, 시각 자료 1건) | 단일 워커 1회 투입 + PM 빠른 검증 (단독 문서는 PM 직접 수행). 검증에 실패하면 `fix_cycle = 1`로 계산 | 생략 (3개 이상 파일, 모듈 경계, 인터페이스 변경이 드러나면 즉시 Tier 3 승격) |
-| **Tier 3** | 3개 이상 파일 또는 2개 이상 모듈, 신규 기능, 리팩터링, 원인 미상이거나 동시성·공유 상태가 얽힌 버그, 여러 문서 재구성 | 동적 디렉터 루프 진입 (Scout → 설계 → 병렬/Worktree 구현 → 검증 → 독립 리뷰) | 프로덕션 코드가 바뀌면 교차 계열 독립 리뷰 필수, 그 외에는 동적 평가 |
+**진입 관문**
 
-Tier 3로 분류했더라도 Scout 결과 실제 변경이 한 모듈 안의 1~2개 파일이고 인터페이스 변화가 없다고 확인되면 Tier 2로 내려 설계와 리뷰를 생략합니다.
+| 요청 | 처리 |
+| :--- | :--- |
+| **질문·설명** | Director가 직접 답변합니다. 코드를 많이 읽어야 하면 읽기 전용 Scout에 맡깁니다. |
+| **미세 수정** (R0·R1에 해당하는 상수·오타·설정값 1곳) | `파일:라인`과 변경 전/후 스니펫을 안내합니다. 사용자가 적용을 요청하면 다른 작업처럼 분류부터 합니다. 공유 스키마나 민감 파일의 값 하나는 R2·R3이므로 미세 수정이 아닙니다. |
+| **그 밖의 작업** | 먼저 아래 기준으로 분류합니다. 위임할 일이 없는 작은 변경 중 Known R0이거나 테스트가 있는 Known R1이면 Director가 바로 고치고 검증합니다(빠른 경로). 나머지는 플레이북을 따르며 필요한 관문을 엽니다. |
+
+**분류: 위험도 × 불확실성**
+
+| 위험도 | 기준 | 예 |
+| :--- | :--- | :--- |
+| **R0** | 동작이 바뀌지 않음 | 문서, 주석, 문구, 이미지 라벨 |
+| **R1** | 한 곳(함수 하나나 모듈 하나)의 동작이 바뀜 | 함수 하나의 버그 |
+| **R2** | 다른 곳이나 사용자가 의존하는 동작이 바뀜 | 공개 API, CLI 옵션, 설정 스키마, 동시성, 에이전트 규칙 파일, 2개 이상 모듈 |
+| **R3** | 되돌리기 어렵거나 민감함 | 마이그레이션, 배포·CI 설정, 비밀 정보, 강제 푸시, 히스토리 재작성 |
+
+불확실성은 위치와 해법이 분명한 **Known**과 원인이나 범위가 불분명한 **Unknown** 두 가지로만 나눕니다. "테스트가 있다"는 변경 전에는 실패하고 변경 후에는 통과하는 테스트가 있다는 뜻입니다. 원래 있던 테스트든 이번 작업에서 추가한 테스트든 상관없습니다.
+
+**관문 (조건이 맞을 때만 열림)**
+
+| 관문 | 열리는 조건 |
+| :--- | :--- |
+| **Scout** | Unknown이고 읽을 양이 많을 때. 검색 한두 번으로 범위가 정해지면 Director가 직접 탐색합니다. |
+| **설계** | R2 이상이고 설계안이 여러 개일 때. 실행해 보면 답이 나오는 분기는 묻지 않고 프로토타입으로 가립니다. |
+| **사용자 확인** | R3는 항상 확인합니다. 실행으로도 답이 나오지 않는 중대한 분기에만 질문을 1회 합니다. |
+| **리뷰** | R2 이상은 `xhigh`, 테스트가 없는 R1은 `medium`으로, 항상 변경을 만든 쪽과 다른 계열 모델이 리뷰합니다. R0와 테스트가 있는 R1은 생략합니다. |
+
+**누가 실행하나.** 위임은 두 경우에만 합니다. 대량 읽기, 큰 수정이나 병렬 수정, 시각 자산 작업처럼 컨텍스트를 격리해야 할 때와, 독립 리뷰가 필요할 때입니다. 그 밖에는 7필드 BRIEF를 쓰는 비용이 직접 수정보다 크므로 Director가 직접 고칩니다. 수정 라운드를 위임할 때는 이전 에이전트를 이어 쓰지 않고, 원래 지시와 이전 보고를 붙여 새 에이전트에게 맡깁니다. 새 시각 자산과 생성 스크립트가 없는 이미지 수정은 Visual 워커가 맡고, 생성 스크립트가 있는 자산은 변경이 크지 않으면 Director가 스크립트를 고쳐 처리합니다.
+
+**플레이북.** 기능, 버그 수정, 리팩터링, 문서·정리, 전달(브랜치·커밋·PR·병합) 다섯 가지입니다. 각 플레이북은 단계만 적고, 관문은 조건에 따라 엽니다. 역할별 모델은 규칙 파일과 분리된 [`models.md`](../skills/my-orchestration/models.md)에 둡니다.
 
 ### 5.2 동적 라우팅 루프 (워터폴이 아닌 상태 전이 제어)
 
@@ -238,31 +261,34 @@ Tier 3로 분류했더라도 Scout 결과 실제 변경이 한 모듈 안의 1~2
 
 ```mermaid
 flowchart TD
-    Start["사용자 요청 수신"] --> Tier{"4-Tier 분류"}
-    Tier -->|"Tier 0 / 1"| Direct["직접 응답 또는 스니펫 안내"]
-    Tier -->|"Tier 2"| Single["단일 워커 투입 또는 PM 직접 문서 작성"]
-    Single -->|"숨은 복잡도 발견"| Scout
-    Single -->|"완료"| QuickVerify["PM 빠른 검증"]
-
-    Tier -->|"Tier 3"| Scout["1. Scout-First (읽기 전용 탐색·설계)"]
-    Scout --> Ambiguity{"2. Ambiguity Gate<br/>핵심 설계/UX 분기 존재?"}
-    Ambiguity -->|"예"| AskUser["사용자에게 간결한 1회 질의"]
-    AskUser --> Build
-    Ambiguity -->|"아니오"| Build["3. Builder 구현<br/>(단일 또는 Worktree 병렬 <= 3)"]
-    Build --> Verify{"4. PM 독립 검증<br/>(DONE WHEN 커맨드)"}
-    Verify -->|"실패 (fix_cycle <= 3)"| FixRoute{"원인 유형"}
-    FixRoute -->|"구현 버그"| Build
-    FixRoute -->|"구조/명세 모순"| Scout
-    Verify -->|"통과"| Review["5. Cross-Provider 독립 리뷰<br/>(읽기 전용)"]
-    Review -->|"Critical / Major 발견"| FixRoute
-    Review -->|"No issues found / Minor 이하"| DocsSync["6. Post-Code Docs Sync & 최종 보고"]
-    Verify -->|"fix_cycle > 3"| HardStop["Hard Stop: 원인 진단 및 선택지 보고"]
+    Start["사용자 요청 수신"] --> Entry{"진입 관문"}
+    Entry -->|"질문 / 미세 수정"| Direct["직접 답변 또는 스니펫 안내"]
+    Entry -->|"그 밖의 작업"| Classify{"위험도 × 불확실성 분류"}
+    Direct -->|"미세 수정 적용 요청"| Classify
+    Classify -->|"빠른 경로: 위임 없는 작은 변경<br/>(Known R0, 또는 테스트가 있는 Known R1)"| Build
+    Classify -->|"그 외"| Gates{"관문 판단"}
+    Gates -->|"Unknown + 많은 읽기"| Scout["Scout<br/>(읽기 전용 탐색)"]
+    Scout --> Classify
+    Gates -->|"R2 이상 + 설계안 여러 개"| Design["설계<br/>(읽기 전용 Architect)"]
+    Design --> Gates
+    Gates -->|"R3 / 실행으로 못 가리는 분기"| AskUser["사용자 확인"]
+    AskUser --> Gates
+    Gates -->|"더 열 관문 없음"| Build["구현·제작<br/>(Director 직접 · Builder · Visual)"]
+    Build --> Verify{"검증<br/>(DONE WHEN 커맨드)"}
+    Verify -->|"통과 + 리뷰 관문 해당"| Review["교차 계열 독립 리뷰<br/>(R2 이상 xhigh, 테스트 없는 R1 medium)"]
+    Verify -->|"통과 + 리뷰 생략<br/>(R0, 테스트 있는 R1)"| Deliver["Docs Sync · 전달 · 최종 보고"]
+    Verify -->|"실패"| Cycle{"fix_cycle <= 3?"}
+    Review -->|"Critical / Major 발견"| Cycle
+    Review -->|"No issues found / Minor 이하"| Deliver
+    Cycle -->|"예: 구현 버그"| Build
+    Cycle -->|"예: 구조/명세 모순"| Design
+    Cycle -->|"아니오"| HardStop["Hard Stop: 원인 진단 및 선택지 보고"]
 ```
 
 핵심 전환 규칙은 다음과 같습니다.
 
-- **Scout-First**: 코드베이스 구조나 버그 근본 원인이 불명확하면 수정 전에 반드시 읽기 전용 탐색을 선행합니다.
-- **Ambiguity Gate**: 아키텍처나 사용자 경험에 중대한 분기가 있을 때만 구현 전에 간결한 질문 1회로 합의를 확보합니다.
+- **재분류**: 단계가 끝날 때마다 위험도와 불확실성을 다시 판단합니다. 숨은 복잡도가 드러나면 위험도를 올리고 필요한 관문을 엽니다. Scout 결과 범위가 좁아지면 필요 없어진 관문을 닫습니다.
+- **묻기 전에 돌려 보기**: 실행해 보면 답이 나오는 분기는 프로토타입으로 가립니다. 질문은 실행으로도 답이 나오지 않는 중대한 분기에만 한 번 합니다.
 - **Design Pivot**: 명세 모순, 외부 API 제약, 리뷰의 구조적 `[Critical]` 결함이 드러나면 땜질식 패치를 금지하고 읽기 전용 Architect 단계로 되돌립니다.
 - **Post-Code Sync**: 코드 검증과 리뷰가 통과한 뒤 공개 API, CLI 플래그, 설정 스키마, UI 흐름이 변경된 경우에만 Director가 문서(`README.md`, `docs/`, `CHANGELOG.md`)를 동기화합니다.
 
@@ -284,7 +310,7 @@ flowchart TD
 
 또한 다국어 환경에서는 내부 에이전트 간 핸드오프(브리프·설계안·리뷰 리포트)를 **간결한 영어**로 통일하고, 사용자 응답과 최종 문서는 **자연스러운 한국어**로 작성하는 이중 언어 전략이 토큰 효율성과 지시 준수율 모두에서 유리합니다.
 
-실제 복사해 사용할 수 있는 역할별 `BRIEF` 3종 템플릿은 이 저장소의 [`templates/BRIEF.md`](../templates/BRIEF.md)에 수록되어 있습니다.
+실제 복사해 사용할 수 있는 역할별 `BRIEF` 4종 템플릿은 이 저장소의 [`templates/BRIEF.md`](../templates/BRIEF.md)에 수록되어 있습니다.
 
 ### 5.4 병렬 실행과 Git Worktree 격리 규칙
 
@@ -337,7 +363,7 @@ flowchart TD
 | 리뷰 단계에서 매번 "문제없음"만 나오거나 명백한 버그를 놓침 | 이전 구현 대화가 남아 생기는 **컨텍스트 오염**(Context Contamination) 또는 동일 모델 편향 | "이전 대화 이력 없는 새 세션의 다른 프로바이더 리뷰어에게 `git diff`와 체크리스트만 넘겨서 검증해." |
 | 수정할수록 다른 테스트가 연쇄적으로 깨지며 루프에 빠짐 | 실패 로그 누적에 의한 **패치 누적 악순환**(Patch-on-Patch) 및 잘못된 초기 설계 가정 | "추가 수정을 멈추고, 읽기 전용 Architect로 원인과 설계부터 다시 잡은 뒤 실패 테스트를 먼저 작성해." |
 | 병렬 에이전트 작업 후 심각한 Git 병합 충돌 발생 | `package.json`·DB 스키마 등 공용 파일을 여러 에이전트가 동시에 수정함 | "공용 스키마와 타입을 메인에서 먼저 확정한 뒤, API와 UI만 겹치지 않는 파일 범위로 Worktree 분리해." |
-| 1~2줄 단순 버그 수정인데 토큰 소비와 대기 시간이 과도함 | 단순 작업(Tier 1/2)에 대형 파이프라인(Tier 3)을 과잉 적용함 | "원인이 명확한 단일 파일 버그이니 Tier 2로 설계·리뷰를 생략하고 실패 테스트 추가 후 바로 수정해." |
+| 1~2줄 단순 버그 수정인데 토큰 소비와 대기 시간이 과도함 | 위험이 낮은 작업에 위임·설계·리뷰를 모두 적용함 | "원인이 명확한 단일 파일 버그이고 테스트가 있으니 R1이야. 위임 없이 실패 테스트부터 추가하고 바로 수정해." |
 
 ---
 
@@ -353,7 +379,7 @@ flowchart TD
 
 ### 2단계: 핸드오프 규격과 안전장치 고정 (1주 차)
 
-- 4-Tier 라우팅 기준, 7-Field `BRIEF` 템플릿, `DONE WHEN` 커맨드 검증, `fix_cycle <= 3` 서킷 브레이커, 민감 파일 잠금을 선언적 규칙 파일(`SKILL.md`, `CLAUDE.md`, `AGENTS.md`)에 명문화합니다.
+- 위험도 기반 라우팅 기준(진입 관문, 위험도 × 불확실성, 조건부 관문), 7-Field `BRIEF` 템플릿, `DONE WHEN` 커맨드 검증, `fix_cycle <= 3` 서킷 브레이커, 민감 파일 잠금을 선언적 규칙 파일(`SKILL.md`, `CLAUDE.md`, `AGENTS.md`)에 명문화합니다.
 - 이 단계에서부터 단일 대화 컨텍스트 유지에 의존하는 운영에서 **선언적 규칙으로 재현되는 운영**으로 전환됩니다.
 
 ### 3단계: 크로스 프로바이더 리뷰 및 Worktree 병렬 확장 (2주 차 이후)
@@ -365,7 +391,7 @@ flowchart TD
 
 ## 7. 마치며
 
-AI 코딩 에이전트 오케스트레이션의 본질은 에이전트를 많이 띄우는 데 있지 않습니다. **작업 규모에 맞는 최소 실행 경로 선택(4-Tier)**, **오염되지 않은 컨텍스트 분리(Scout/Worktree)**, **객관적 커맨드 기반 완료 기준(`DONE WHEN`)**, **교차 프로바이더 독립 검증**, 그리고 **3회 수정 상한 같은 명시적 서킷 브레이커**를 조합하여 예측 가능한 소프트웨어 엔지니어링 파이프라인을 만드는 것이 핵심입니다.
+AI 코딩 에이전트 오케스트레이션의 본질은 에이전트를 많이 띄우는 데 있지 않습니다. **작업 위험도에 맞는 최소 실행 경로 선택(위험도 기반 라우팅)**, **오염되지 않은 컨텍스트 분리(Scout/Worktree)**, **객관적 커맨드 기반 완료 기준(`DONE WHEN`)**, **교차 프로바이더 독립 검증**, 그리고 **3회 수정 상한 같은 명시적 서킷 브레이커**를 조합하여 예측 가능한 소프트웨어 엔지니어링 파이프라인을 만드는 것이 핵심입니다.
 
 이 저장소의 [`skills/my-orchestration/SKILL.md`](../skills/my-orchestration/SKILL.md), [`templates/BRIEF.md`](../templates/BRIEF.md), [`install.sh`](../install.sh), 그리고 입문용 [`examples/claude-code-subagents/`](../examples/claude-code-subagents/) 파일을 자신의 프로젝트 스택과 테스트 커맨드에 맞게 조정해 적용해 보시기 바랍니다.
 
