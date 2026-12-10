@@ -27,7 +27,7 @@ If zero prose survives Step 2, or if you are reviewing a single short file whose
 
 ## 3. Run a blinded ablation eval on surviving prose
 
-Use the [Director's Perf / Control / Eval route](../my-orchestration/SKILL.md#7-lazy-leaf-routing) to coordinate the blinded runs below whenever surviving prose remains to justify.
+Use the [Director's Perf / Control / Eval route](../my-orchestration/library/leaves.md) to coordinate the blinded runs below whenever surviving prose remains to justify.
 
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.

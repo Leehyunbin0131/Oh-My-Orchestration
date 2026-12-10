@@ -1,6 +1,6 @@
 # 7-Field Handoff `BRIEF` Templates
 
-Child delegates in T3 Code start with zero parent conversation history. Replace `<skills-root>` with the absolute installed skills directory the child can read. Keep the worker contract as the first line and add 2–4 absolute leaf paths for the current role and task. The examples use the Director's [routing matrix](../skills/my-orchestration/SKILL.md#7-lazy-leaf-routing).
+Child delegates in T3 Code start with zero parent conversation history. Replace `<skills-root>` with the absolute installed skills directory the child can read. Keep the worker contract as the first line and add 2–4 absolute leaf paths for the current role and task. The examples use the Director's [leaf routing matrix](../skills/my-orchestration/library/leaves.md).
 
 The current active session model acts as Director and owns user-facing documentation and copy. Take each role's provider, model, and options from [`models.md`](../skills/my-orchestration/models.md). Use a Reviewer from a different model family than the change's author (the Builder, or the Director when it edited directly), including when overriding any role. Delegate only for context isolation or independent review; the Director makes small edits directly.
 
@@ -53,14 +53,17 @@ Read <skills-root>/omo-blast-radius/SKILL.md
 BRIEF FOR: codex / gpt-6.2-astra (reasoningEffort: xhigh for R2+, medium for R1 without a test)
 ROLE:      playtester / senior reviewer (read-only)
 GOAL:      Independently verify this change for real bugs, edge-case failures, and test-quality gaps.
-CONTEXT:   <task goal, blueprint summary, git diff or changed file list>
+CONTEXT:   <task goal; intent behind each changed rule or design choice (what it is for, what must
+           not change); blueprint summary; git diff or changed file list. For a re-review: the
+           accepted prior findings and the fix diff only>
 DONE WHEN: Checked empty/null input, huge/boundary input, concurrency/race conditions, slow/failing
            network or I/O, Unicode/non-ASCII strings, expired auth/missing permissions, silent
            regressions, blueprint drift, and whether tests actually catch real regressions.
 DO NOT:    Edit or fix tracked files, report speculative findings, or spawn subagents.
 RETURN:    English numbered list ranked [Critical|Major|Minor|Nit]. Each finding includes
            file:line, the exact repro command, expected and actual output, and fix criteria.
-           Say "No issues found" when clean.
+           Raise disagreement with the stated intent as a separate [Intent] question, not a
+           defect. Say "No issues found" when clean.
 ```
 
 ## 4. Visual / Asset

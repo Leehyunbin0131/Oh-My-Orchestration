@@ -126,7 +126,7 @@ class Canvas:
 # ---------------------------------------------------------------- content
 ENTRY = [
     ("Question", "slate", "Answer directly. Heavy reads go to a read-only Scout."),
-    ("Micro edit", "sky", "One R0/R1 value: give file:line and a before/after snippet. "
+    ("Micro edit", "sky", "One value in one place: file:line snippet and its Risk. "
                           "Asked to apply it? Classify it."),
     ("Everything else", "amber", "Classify on Risk and Uncertainty before any edit."),
 ]
@@ -147,7 +147,7 @@ GATES = [
     ("Scout", "slate", "Unknown + heavy reading. Otherwise the Director searches."),
     ("Design", "violet", "R2+ with several viable designs. Prototype forks a run can settle."),
     ("Review", "sky", "Cross-family vs the author. R2+ xhigh, untested R1 medium."),
-    ("Ask the user", "red", "R3 always. Forks no run can settle."),
+    ("Ask the user", "red", "R3, intent changes to your rules, and forks no run can settle."),
 ]
 PLAYBOOKS = ["Feature", "Bug fix", "Refactor", "Docs & Chore", "Deliver"]
 CAPTION = ("Re-classify after every step · max 3 fix cycles · "

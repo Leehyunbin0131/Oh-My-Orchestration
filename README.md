@@ -17,11 +17,13 @@ The Director routes each request through an entry gate and a Risk x Uncertainty 
 
 | Step | Rule |
 | :--- | :--- |
-| **Entry gate** | Questions are answered directly. A one-value `R0` or `R1` micro edit gets a `file:line` snippet; if you ask to apply it, it is classified like any other change. Anything else is classified first. Only a small `Known` `R0` change, or a small `Known` `R1` change with a test, that needs no delegate takes the fast path where the Director edits directly; everything else runs a playbook and opens its gates. |
-| **Classify** | Risk: `R0` no behavior change, `R1` local behavior (one function or module), `R2` shared behavior (API, CLI flags, config schema, agent rules, 2+ modules), `R3` irreversible or sensitive (migrations, deploy/CI, secrets, force push). Uncertainty: `Known` or `Unknown`. |
-| **Gates** | **Scout** for Unknown with heavy reading. **Design** for R2+ with several viable designs; forks a run can settle get a prototype instead of a question. **Ask** for R3 and for forks no run can settle. **Review** for R2+ at `xhigh` and R1 without a test at `medium`, always from a model family different from the change's author. |
-| **Playbooks** | Feature, Bug fix, Refactor, Docs & Chore, and Deliver. Each lists only its steps and opens gates as they trigger. |
-| **Executor** | Delegate only for context isolation, visual asset work, or independent review. Otherwise the Director edits directly. |
+| **Entry gate** | Questions are answered directly. A micro edit (one value in one place) gets a `file:line` snippet and is applied only on request. Everything else is classified first. |
+| **Classify** | Risk `R0`-`R3` (no behavior change, local, shared, irreversible or sensitive) x Uncertainty (`Known` or `Unknown`). A small `Known` `R0` change, or a small `Known` `R1` change with a test, takes the fast path: the Director edits and verifies it directly. |
+| **Gates** | Scout, Design, Ask, and Review open only when triggered. Review strength follows risk and always comes from a model family different from the change's author. |
+| **Playbooks** | Feature, Bug fix, Refactor, Docs & Chore, and Deliver. |
+| **Executor** | Delegate only for context isolation, visual assets, or independent review. Docs and copy stay with the Director. |
+
+The exact conditions live in [`SKILL.md`](./skills/my-orchestration/SKILL.md).
 
 ### Hub-and-Spoke Dynamic Routing
 
@@ -38,7 +40,7 @@ flowchart TD
   Result -->|Blocker after cycle 3| Stop["Report blocker and options"]
 ```
 
-The Director loads stage guidance from the [leaf routing matrix](./skills/my-orchestration/SKILL.md#7-lazy-leaf-routing). Each handoff starts with the [worker contract](./skills/my-orchestration/library/worker.md) and absolute paths to the selected leaves. Children execute their assigned work and return command evidence. The Director reruns review evidence and syncs docs at verified milestones or PR closeout.
+The Director loads stage guidance from the [leaf routing matrix](./skills/my-orchestration/library/leaves.md). Each handoff starts with the [worker contract](./skills/my-orchestration/library/worker.md) and absolute paths to the selected leaves. Children execute their assigned work and return command evidence. The Director reruns review evidence and syncs docs at verified milestones or PR closeout.
 
 ## Run a leaf directly
 
@@ -58,24 +60,16 @@ The source of truth is [`models.md`](./skills/my-orchestration/models.md). Edit 
 | **Visual / Asset Designer** | Native / `codex` | `image-generator` / `gpt-6.2-sol` | `--` / `{"reasoningEffort": "medium"}` | Raster art/icons/banners (`image-generator`); charts/SVG/GIF scripts (`gpt-6.2-sol`) |
 | **Playtester / Senior Reviewer** | `codex` | `gpt-6.2-astra` | `{"reasoningEffort": "xhigh"}` for R2+, `"medium"` for R1 without a test | Read-only independent cross-provider playtesting & test-quality audit |
 
-Use a Reviewer from a different model family than the change's author (the Builder, or the Director when it edited directly), including when overriding any role.
-
 ---
 
 ## Key Engineering Disciplines
 
-- **Mandatory 7-Field Handoff `BRIEF`**: Every child delegate starts with zero parent history. All briefs specify `BRIEF FOR`, `ROLE`, `GOAL`, `CONTEXT`, `DONE WHEN` (an executable exit-0 command or objective checklist — never an opinion), `DO NOT`, and `RETURN`. See [`templates/BRIEF.md`](./templates/BRIEF.md).
-- **Direct PM Docs**. The Director owns user-facing documentation and copy.
-- **Failing Test First**: When fixing testable bugs or `[Critical]`/`[Major]` review findings, the Builder or Director writes a failing regression test reproducing the issue *before* writing the fix.
-- **Evidence-Based Playtester Checklist**: `GPT 6.2 Astra` audits both **code and test quality** against empty/null inputs, huge boundaries, concurrency/race conditions, slow/failing I/O, Unicode/non-ASCII strings, auth/permission edge cases, and blueprint drift — reporting only reproducible defects or concrete test gaps (or `No issues found` when clean).
-- **Hard Circuit Breakers**:
-  - **Max 3 Error-Fix Cycles** (`1/3 Targeted Fix` -> `2/3 Root-Cause Pivot` -> `3/3 Final Controlled Attempt` -> **Hard Stop & Human Escalation**).
-  - **Sensitive-File Lock**: `.env*`, DB `migrations`, and CI/deploy configs cannot be edited without explicit human approval.
-  - **Autonomous Handoff Cap**: Max 6 unattended `delegate_task` handoffs (one Scout -> Design -> Build -> Review pass plus one fix round) before checking in with the user.
-- **Risk-Scaled Gates**: Review strength follows risk, not file count. A docs-only change skips review, an agent rule file or public CLI flag (R2) always gets an `xhigh` cross-family review, and anything irreversible or sensitive (R3) waits for explicit approval.
-- **Delegate Only When It Pays**: A 7-field BRIEF costs more than a small edit, so the Director edits directly unless a delegate isolates bulk context or adds independent review. When a fix round is delegated, it goes to a fresh delegate with the original BRIEF and the prior report.
-- **Worktree & Resource Hygiene**: At most 1 writer on the main checkout for overlapping paths; use `isolation: "worktree"` for large independent parallel features and keep concurrent builders lean (<= 2–3) to avoid MCP/RAM bloat.
-- **Language Separation**: All internal briefs, blueprints, reports, and reviews stay strictly in concise English for token efficiency and technical precision; user-facing replies and docs default to natural Korean (easily customizable in `SKILL.md`).
+- **7-Field `BRIEF`**: Every child starts with zero parent history, so each handoff carries `BRIEF FOR`, `ROLE`, `GOAL`, `CONTEXT`, `DONE WHEN` (an exit-0 command or objective checklist, never an opinion), `DO NOT`, and `RETURN`. See [`templates/BRIEF.md`](./templates/BRIEF.md).
+- **Evidence Over Claims**: Completion is decided by `DONE WHEN` output and the Director's own check on the affected surface. Testable bugs get a failing regression test before the fix.
+- **Reviewer Checklist**: The Reviewer audits code and test quality against empty/null and boundary inputs, concurrency, failing I/O, Unicode, auth, and blueprint drift, and reports only reproducible defects. The Director triages every finding before acting and asks you before a fix that would change the intent of a rule you set.
+- **Circuit Breakers**: At most 3 fix cycles, then a hard stop with options. `.env*`, DB `migrations`, and CI/deploy configs need explicit approval. At most 6 unattended handoffs before checking in.
+- **Worktree Hygiene**: One writer per overlapping path on the main checkout, `isolation: "worktree"` for large independent features, and at most 2-3 concurrent builders.
+- **Language Separation**: Internal briefs, reports, and reviews stay in concise English; user-facing replies and docs default to natural Korean (customizable in `SKILL.md`).
 
 ---
 
@@ -130,9 +124,9 @@ Oh-My-Orchestration/
 │       └── reviewer-readonly.md
 ├── skills/
 │   ├── my-orchestration/
-│   │   ├── SKILL.md                    # Director, routing gates, playbooks, leaf matrix, and principle index
+│   │   ├── SKILL.md                    # Director routing, playbooks, BRIEF, and safety rules
 │   │   ├── models.md                   # Delegate model sheet (provider, model, options per role)
-│   │   └── library/                    # Worker contract, 24 principles, and MIT notices
+│   │   └── library/                    # Worker contract, leaf routing, 24 principles, and MIT notices
 │   └── omo-<name>/                    # 30 on-demand skills with their resources
 └── templates/
     └── BRIEF.md                        # Reusable 7-field handoff brief templates by role
