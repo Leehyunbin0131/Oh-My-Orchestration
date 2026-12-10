@@ -1,14 +1,18 @@
 # 7-Field Handoff `BRIEF` Templates
 
-Child delegates in T3 Code start with **zero parent conversation history**. Use these English templates verbatim when invoking `delegate_task`.
+Child delegates in T3 Code start with zero parent conversation history. Replace `<skills-root>` with the absolute installed skills directory the child can read. Keep the worker contract as the first line and add 2–4 absolute leaf paths for the current role and task. The examples use the Director's [routing matrix](../skills/my-orchestration/SKILL.md#7-lazy-leaf-routing).
 
-> **Note on Documentation**: User-facing docs (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n) are handled directly by the Director/PM (`Gemini 4 Neon · high`) — no separate docs delegate is needed.
+The current active session model acts as Director and owns user-facing documentation and copy. Use a Reviewer from a different model family than the Builder, including when overriding either role.
 
 ---
 
 ## 1. Architect / Scout (`claudeAgent` / `claude-opus-5-5`, `effort: xhigh`, read-only)
 
 ```text
+Read <skills-root>/my-orchestration/library/worker.md
+Read <skills-root>/omo-architect/SKILL.md
+Read <skills-root>/omo-how/SKILL.md
+
 BRIEF FOR: claudeAgent / claude-opus-5-5 (effort: xhigh)
 ROLE:      architect (read-only)
 GOAL:      Produce a concrete architecture and file/function-level blueprint for <feature/fix>.
@@ -24,6 +28,10 @@ RETURN:    Concise English blueprint with file boundaries, risks, and exact DONE
 ## 2. Code Worker / Builder (`claudeAgent` / `claude-opus-5-5`, `effort: medium`)
 
 ```text
+Read <skills-root>/my-orchestration/library/worker.md
+Read <skills-root>/omo-tdd/SKILL.md
+Read <skills-root>/omo-how/SKILL.md
+
 BRIEF FOR: claudeAgent / claude-opus-5-5 (effort: medium)
 ROLE:      builder
 GOAL:      <one-sentence implementation or failing-test-first fix outcome>
@@ -38,6 +46,10 @@ RETURN:    English summary: files changed, exact verification command outputs, a
 ## 3. Playtester / Senior Reviewer (`codex` / `gpt-6.2-astra`, `reasoningEffort: xhigh`, read-only)
 
 ```text
+Read <skills-root>/my-orchestration/library/worker.md
+Read <skills-root>/omo-interrogate/SKILL.md
+Read <skills-root>/omo-blast-radius/SKILL.md
+
 BRIEF FOR: codex / gpt-6.2-astra (reasoningEffort: xhigh)
 ROLE:      playtester / senior reviewer (read-only)
 GOAL:      Independently verify this change for real bugs, edge-case failures, and test-quality gaps.
@@ -45,7 +57,24 @@ CONTEXT:   <task goal, blueprint summary, git diff or changed file list>
 DONE WHEN: Checked empty/null input, huge/boundary input, concurrency/race conditions, slow/failing
            network or I/O, Unicode/non-ASCII strings, expired auth/missing permissions, silent
            regressions, blueprint drift, and whether tests actually catch real regressions.
-DO NOT:    Edit or fix any files (report only), inflate speculative nitpicks, or spawn subagents.
-RETURN:    English numbered list ranked [Critical|Major|Minor|Nit]; each item must include
-           file:line, repro steps, expected, actual, and concrete fix criteria (or "No issues found").
+DO NOT:    Edit or fix tracked files, report speculative findings, or spawn subagents.
+RETURN:    English numbered list ranked [Critical|Major|Minor|Nit]. Each finding includes
+           file:line, the exact repro command, expected and actual output, and fix criteria.
+           Say "No issues found" when clean.
+```
+
+## 4. Visual / Asset
+
+```text
+Read <skills-root>/my-orchestration/library/worker.md
+Read <skills-root>/my-orchestration/library/principles/principle-experience-first.md
+Read <skills-root>/my-orchestration/library/principles/principle-prove-it-works.md
+
+BRIEF FOR: <image-generator or codex / gpt-6.2-sol (reasoningEffort: medium)>
+ROLE:      visual / asset
+GOAL:      <one-sentence visual outcome>
+CONTEXT:   <audience, reference assets, format, dimensions, and destination>
+DONE WHEN: <objective checks for dimensions, format, required content, and saved artifact>
+DO NOT:    Write outside <allowed paths> or spawn subagents.
+RETURN:    English summary with artifact paths, verification output, and any uncertainties.
 ```

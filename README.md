@@ -1,8 +1,8 @@
 # Oh-My-Orchestration
 
-A compact, zero-dependency **dynamic multi-model orchestration skill** for **T3 Code** and **Antigravity**.
+A self-contained **Hub-and-Spoke Director with Lazy Leaves** for **T3 Code** and **Antigravity**. Codex can invoke each of the 30 `omo-*` skills directly.
 
-Instead of a rigid `Plan -> Build -> Review` waterfall, a lightweight central **Director/PM** classifies every incoming request across 4 tiers, dynamically routes engineering and visual work to specialized frontier models across providers, handles user-facing documentation directly, enforces command-verified handoffs and independent cross-family reviews, and halts cleanly at a hard **3-cycle circuit breaker**.
+The Director classifies requests across four tiers, delegates to specialized models across providers, verifies results, and owns documentation and copy. Each child reads the common worker contract and two to four task-specific leaves when it starts. The bundle includes 24 principles and the resources used by the 30 skills.
 
 > [!TIP]
 > **한국어 실전 블로그 가이드**: AI 코딩 에이전트 오케스트레이션의 개요, 장단점, 도구 생태계 비교(T3 Code · Orca · Paseo · Herdr 등), 세부 설계 원칙과 도입 로드맵은 [`docs/ai-agent-orchestration-guide-ko.md`](./docs/ai-agent-orchestration-guide-ko.md)에서 자세히 확인할 수 있습니다. 직접 설정하기 어렵다면 이 저장소 링크(`https://github.com/Leehyunbin0131/Oh-My-Orchestration`)를 사용 중인 코딩 에이전트에게 그대로 전달해 스킬 적용을 요청하시기 바랍니다.
@@ -15,9 +15,26 @@ Instead of a rigid `Plan -> Build -> Review` waterfall, a lightweight central **
 
 ![4-Tier Auto-Routing](./assets/auto-routing.png)
 
-### Hub-and-Spoke Dynamic Routing (Option A)
+### Hub-and-Spoke Dynamic Routing
 
-![Hub-and-Spoke Dynamic Routing](./assets/dynamic-routing.png)
+```mermaid
+flowchart TD
+  Director["Director / PM & Docs<br/>Current active session model"]
+  Director <-->|Brief and evidence| Scout["Architect / Scout"]
+  Director <-->|Brief and evidence| Builder["Builder"]
+  Director <-->|Brief and evidence| Visual["Visual / Asset"]
+  Director <-->|Brief and evidence| Reviewer["Reviewer"]
+  Director -->|Re-evaluate| Result{Verification}
+  Result -->|Pass| Done["Sync docs and report"]
+  Result -->|Fix cycle 1–3| Director
+  Result -->|Blocker after cycle 3| Stop["Report blocker and options"]
+```
+
+The Director loads stage guidance from the [leaf routing matrix](./skills/my-orchestration/SKILL.md#7-lazy-leaf-routing). Each handoff starts with the [worker contract](./skills/my-orchestration/library/worker.md) and absolute paths to the selected leaves. Children execute their assigned work and return command evidence. The Director reruns review evidence and syncs docs at verified milestones or PR closeout.
+
+## Run a leaf directly
+
+Use `/omo-<name>` on hosts with slash skill invocation or `$omo-<name>` in Codex. For example, `/omo-how` explains a subsystem and `$omo-blast-radius` checks how a change could affect its callers. Each leaf is configured for explicit invocation and can also be read by path in a Director handoff.
 
 ---
 
@@ -25,20 +42,20 @@ Instead of a rigid `Plan -> Build -> Review` waterfall, a lightweight central **
 
 | Role | Provider | Model | Options | Scope |
 | :--- | :--- | :--- | :--- | :--- |
-| **Director / PM & Docs** | Main thread (`antigravity`) | `Gemini 4 Neon` | `{"thought_level": "high"}` | Routing, 7-field briefs, verification, fix-cycle cap, reporting, and direct docs/copywriting (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n) |
+| **Director / PM & Docs** | Active session provider | Current active session model | Session options | Routing, 7-field briefs, verification, fix-cycle cap, reporting, and direct docs and copy (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n) |
 | **Architect / Scout** | `claudeAgent` | `claude-opus-5-5` | `{"effort": "xhigh"}` | Read-only scouting, architecture blueprints, mid-flight design pivots |
 | **Code Worker / Builder** | `claudeAgent` | `claude-opus-5-5` | `{"effort": "medium"}` | Tier 2 edits, Tier 3 parallel/worktree slices, failing-test-first fixes |
 | **Visual / Asset Designer** | Native / `codex` | `image-generator` / `gpt-6.2-sol` | `--` / `{"reasoningEffort": "medium"}` | Raster art/icons/banners (`image-generator`); charts/SVG/GIF scripts (`gpt-6.2-sol`) |
 | **Playtester / Senior Reviewer** | `codex` | `gpt-6.2-astra` | `{"reasoningEffort": "xhigh"}` | Read-only independent cross-provider playtesting & test-quality audit |
 
-> **Why cross-family review?** Same-family reviewers share the builder's blind spots. Keeping design & implementation on **Claude (`Opus 5.5`)** while delegating independent, evidence-based review to **Codex (`GPT 6.2 Astra xhigh`)** — supervised neutrally by **Gemini (`Gemini 4 Neon`)** — prevents rubber-stamping and catches silent regressions without inflating speculative nitpicks.
+Use a Reviewer from a different model family than the Builder, including when overriding either role.
 
 ---
 
 ## Key Engineering Disciplines
 
 - **Mandatory 7-Field Handoff `BRIEF`**: Every child delegate starts with zero parent history. All briefs specify `BRIEF FOR`, `ROLE`, `GOAL`, `CONTEXT`, `DONE WHEN` (an executable exit-0 command or objective checklist — never an opinion), `DO NOT`, and `RETURN`. See [`templates/BRIEF.md`](./templates/BRIEF.md).
-- **Direct PM Docs (Clean Separation of Concerns)**: The Director/PM (`Gemini 4 Neon`) owns user-facing documentation directly without spawning a separate copywriter model. Documentation rules live cleanly in the optional [`skills/write-docs/SKILL.md`](./skills/write-docs/SKILL.md) skill rather than being coupled into `my-orchestration`.
+- **Direct PM Docs**. The Director owns user-facing documentation and copy. For documentation guidelines, see the optional [`write-docs` skill](./skills/write-docs/SKILL.md).
 - **Failing Test First**: When fixing testable bugs or `[Critical]`/`[Major]` review findings, builders write a failing regression test reproducing the issue *before* writing the fix.
 - **Evidence-Based Playtester Checklist**: `GPT 6.2 Astra` audits both **code and test quality** against empty/null inputs, huge boundaries, concurrency/race conditions, slow/failing I/O, Unicode/non-ASCII strings, auth/permission edge cases, and blueprint drift — reporting only reproducible defects or concrete test gaps (or `No issues found` when clean).
 - **Hard Circuit Breakers**:
@@ -62,33 +79,34 @@ Instead of a rigid `Plan -> Build -> Review` waterfall, a lightweight central **
 
 ## Installation
 
-### Global Install (Antigravity / T3 Code)
+### Global Install
 
 ```bash
 git clone https://github.com/Leehyunbin0131/Oh-My-Orchestration.git
 cd Oh-My-Orchestration
 
-./install.sh              # Core my-orchestration only (zero dependencies)
-./install.sh --with-docs  # Core my-orchestration + optional write-docs (alias: --all)
+./install.sh              # Director, library, and all 30 omo-* skills
+./install.sh --with-docs  # Core bundle and optional write-docs (alias: --all)
 ./install.sh --docs-only  # Optional write-docs only
 ```
 
-Installed paths:
+The installer finds existing T3 Code Antigravity profiles and installs into each profile's skills directory. It also installs into the Claude Code and Codex skills directories.
 
 ```text
-~/.gemini/config/skills/my-orchestration/SKILL.md
-~/.gemini/config/skills/write-docs/SKILL.md        # when --with-docs / --all / --docs-only is used
+~/.t3/userdata/providers/antigravity/*/config/skills/
+~/.claude/skills/
+~/.codex/skills/
 ```
+
+Set `T3CODE_HOME` if T3 Code uses a custom home directory. If no Antigravity profile exists, the installer still installs into the Claude Code and Codex directories.
 
 ### Project-Local Install
 
-Copy the desired skill folder(s) directly into your repository's `.agents/skills/` directory:
+Set `GEMINI_SKILLS_DIR` to install into one directory. For a Codex project-local install, point it to the project's `.agents/skills/` directory.
 
 ```bash
-mkdir -p .agents/skills
-cp -r skills/my-orchestration .agents/skills/
-# Optional:
-cp -r skills/write-docs .agents/skills/
+GEMINI_SKILLS_DIR="/absolute/path/to/project/.agents/skills" ./install.sh
+# Include the optional documentation skill with --with-docs.
 ```
 
 ---
@@ -99,7 +117,7 @@ cp -r skills/write-docs .agents/skills/
 Oh-My-Orchestration/
 ├── README.md
 ├── LICENSE
-├── install.sh                          # Installs core skill (--with-docs / --all for write-docs)
+├── install.sh                          # Installs the core bundle and optional write-docs
 ├── assets/
 │   ├── auto-routing.png
 │   └── dynamic-routing.png
@@ -111,7 +129,9 @@ Oh-My-Orchestration/
 │       └── reviewer-readonly.md
 ├── skills/
 │   ├── my-orchestration/
-│   │   └── SKILL.md                    # Compact 71-line zero-dependency orchestration skill
+│   │   ├── SKILL.md                    # Director, routing matrix, and principle index
+│   │   └── library/                    # Worker contract, 24 principles, and MIT notices
+│   ├── omo-<name>/                    # 30 on-demand skills with their resources
 │   └── write-docs/
 │       └── SKILL.md                    # Optional decoupled documentation workflow skill
 └── templates/
@@ -122,11 +142,11 @@ Oh-My-Orchestration/
 
 ## Customization
 
-- **Swap models/providers**: Edit Section 1 (`Roster`) in [`skills/my-orchestration/SKILL.md`](./skills/my-orchestration/SKILL.md) (for example, switching Architect to `claude-fable-5-2` when available).
+- **Swap models/providers**. Select a session model to change the Director. To change a delegate, edit the [roster](./skills/my-orchestration/SKILL.md#1-roster-exact-ids--options).
 - **Customize documentation style**: Edit [`skills/write-docs/SKILL.md`](./skills/write-docs/SKILL.md) independently without touching orchestration rules.
 - **Change user-facing language**: Edit Section 6 (`Operations, Language & Overrides`) in `SKILL.md` if you prefer English or another language for user replies and documentation.
 - **Per-thread overrides**: Simply tell the Director in chat (e.g., *"use Tier 3 for this"* or *"use `xhigh` for the builder"*); per-thread overrides work without modifying `SKILL.md`.
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE). Bundled upstream work is credited in the [library notice](./skills/my-orchestration/library/NOTICE.md).
