@@ -37,7 +37,7 @@ import {
 const SCRIPTS = fileURLToPath(new URL("..", import.meta.url));
 const CLI = join(SCRIPTS, "omo-sheet.mjs");
 const READ_SHEET = join(SCRIPTS, "read-sheet.sh");
-const MODELS_MD = fileURLToPath(new URL("../../../my-orchestration/models.md", import.meta.url));
+const MODELS_MD = fileURLToPath(new URL("../../../omo-mode/models.md", import.meta.url));
 const SKILL_MD = fileURLToPath(new URL("../../SKILL.md", import.meta.url));
 const SKILLS_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 

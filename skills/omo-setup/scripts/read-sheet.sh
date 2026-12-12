@@ -1,7 +1,7 @@
 #!/bin/sh
 # Print the Oh-My-Orchestration machine sheet as UTF-8 with LF line endings.
 # Adapted from t3-pstack setup-pstack/scripts/read-sheet.sh (MIT).
-# See my-orchestration/library/NOTICE.md.
+# See omo-mode/library/NOTICE.md.
 #
 # Usage: read-sheet.sh [--path | <file>]
 #   (no args)  read the machine sheet at the resolved path

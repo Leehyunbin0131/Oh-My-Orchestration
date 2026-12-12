@@ -13,7 +13,7 @@ Set T3CODE_HOME for a custom T3 Code home (default: ~/.t3).
 Set GEMINI_SKILLS_DIR to install into a single directory.
 
 Options:
-  (default)       Install my-orchestration, its library, and all omo:<name> skills
+  (default)       Install omo:mode, its library, and all on-demand OMO skills
   -h, --help      Show this help message
 EOF
 }
@@ -60,6 +60,19 @@ install_skill() {
   echo "Installed $name skill to $dest"
 }
 
+archive_legacy_director() {
+  local skills_root="$1"
+  local legacy="$skills_root/my-orchestration"
+  local backup_dir
+
+  if [[ -f "$legacy/SKILL.md" && -f "$legacy/library/worker.md" ]] &&
+    grep -Fqx -- '# Hub-and-Spoke Director with Lazy Leaves' "$legacy/SKILL.md"; then
+    backup_dir=$(mktemp -d "$skills_root/../omo-legacy.XXXXXXXX")
+    mv -- "$legacy" "$backup_dir/"
+    echo "Archived the previous OMO Director to $backup_dir/my-orchestration"
+  fi
+}
+
 if [[ -n "${GEMINI_SKILLS_DIR:-}" ]]; then
   skills_roots=("$GEMINI_SKILLS_DIR")
 else
@@ -81,11 +94,11 @@ for skills_root in "${skills_roots[@]}"; do
     mkdir -p -- "$link_target"
   fi
 
-  install_skill "$skills_root" "my-orchestration"
   for skill_dir in "$SCRIPT_DIR"/skills/omo-*/; do
     skill_dir="${skill_dir%/}"
     install_skill "$skills_root" "${skill_dir##*/}"
   done
+  archive_legacy_director "$skills_root"
 done
 
 echo 'Run /omo:setup (Codex: $omo:setup) in T3 to choose or update local delegate models.'

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render assets/auto-routing.png: the Risk-Based Routing diagram.
 
-Source of truth: skills/my-orchestration/SKILL.md, Sections 2-3.
+Source of truth: skills/omo-mode/SKILL.md, Sections 2-3.
 Run from anywhere:  python assets/src/auto-routing.py
 Requires only the standard library and Pillow. Output is deterministic.
 """

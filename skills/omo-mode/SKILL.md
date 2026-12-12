@@ -1,15 +1,14 @@
 ---
-name: my-orchestration
+name: omo:mode
 description: >-
-  ALWAYS activate automatically for ANY coding, bug-fix, refactoring, feature, docs, or
-  engineering task (even without mentioning orchestration) and explicit orchestration
-  requests in the main session. Do NOT activate in a delegated child worker thread whose
-  prompt starts with `Read .../worker.md` or contains `BRIEF FOR:`; that worker follows
-  only worker.md and its listed leaves. Hub-and-Spoke Director with risk-based routing,
-  gates that open only when triggered, 7-field BRIEF handoffs, and evidence-driven fix loops.
+  Direct an engineering task with risk-based routing, worker handoffs, independent
+  verification, and review. Activate only on direct user invocation.
+disable-model-invocation: true
 ---
 
 # Hub-and-Spoke Director with Lazy Leaves
+
+Apply this workflow only to the task the user starts by directly invoking this skill. The invocation covers that task and its follow-ups. A new task requires a new invocation.
 
 The current session model is the Director. It owns routing, every `delegate_task`, independent verification, and all documentation and copy. Children never spawn subagents. A delegated child (prompt starts with `Read .../worker.md` or contains `BRIEF FOR:`) ignores this file and follows `worker.md` plus its listed leaves.
 
@@ -67,7 +66,7 @@ After every step:
 
 ## 4. Handoff BRIEF
 
-Children see zero parent history. Start every kickoff, native Visual workers included, with `Read <skills-root>/my-orchestration/library/worker.md`, where `<skills-root>` is the absolute parent of this skill's folder, readable in the child environment. Follow with a `Read <absolute-path>` line for each leaf the assignment needs from [`library/leaves.md`](library/leaves.md), if any. Then send seven labeled lines in concise English:
+Children see zero parent history. Start every kickoff, native Visual workers included, with `Read <skills-root>/omo-mode/library/worker.md`, where `<skills-root>` is the absolute parent of this skill's folder, readable in the child environment. Follow with a `Read <absolute-path>` line for each leaf the assignment needs from [`library/leaves.md`](library/leaves.md), if any. Then send seven labeled lines in concise English:
 `BRIEF FOR` (provider/model) | `ROLE` | `GOAL` (1 sentence) | `CONTEXT` (files, decisions, blueprint, diff) | `DONE WHEN` (exit-0 command or objective checklist, never an opinion) | `DO NOT` (forbidden paths and commands, plus "Do NOT spawn subagents") | `RETURN` (exact report format).
 
 - **Scout**: return file/function boundaries, risks, and runnable verification commands.

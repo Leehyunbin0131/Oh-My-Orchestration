@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Validate and draft the Oh-My-Orchestration machine model sheet.
 // Adapted from t3-pstack setup-pstack/scripts/t3-sheet.mjs (MIT).
-// See my-orchestration/library/NOTICE.md.
+// See omo-mode/library/NOTICE.md.
 //
 // Usage:
 //   omo-sheet.mjs check <sheet> [--catalog <json>] [--defaults <md>]
@@ -646,7 +646,7 @@ function readCatalog(path) {
 }
 
 function readDefaultsFile(path) {
-  return readDefaults(readText(path ?? new URL("../../my-orchestration/models.md", import.meta.url)));
+  return readDefaults(readText(path ?? new URL("../../omo-mode/models.md", import.meta.url)));
 }
 
 export function main(argv, out = process.stdout, err = process.stderr) {

@@ -1,15 +1,14 @@
 # Oh-My-Orchestration
 
-A self-contained **Hub-and-Spoke Director with Lazy Leaves** for **T3 Code** and **Antigravity**. Codex can invoke each of the 31 `omo:<name>` skills directly.
+A self-contained **Hub-and-Spoke Director with Lazy Leaves** for **T3 Code** and **Antigravity**.
 
-The Director routes each request through an entry gate and a Risk x Uncertainty check, opens only the gates it needs, delegates to specialized models across providers when isolation or independent review pays off, verifies results, and owns documentation and copy. Each child reads the common worker contract and only the task-specific leaves its assignment needs when it starts. The bundle includes 24 principles and the resources used by the 31 skills.
-
-> [!TIP]
-> **한국어 실전 블로그 가이드**: AI 코딩 에이전트 오케스트레이션의 개요, 장단점, 도구 생태계 비교(T3 Code · Orca · Paseo · Herdr 등), 세부 설계 원칙과 도입 로드맵은 [`docs/ai-agent-orchestration-guide-ko.md`](./docs/ai-agent-orchestration-guide-ko.md)에서 자세히 확인할 수 있습니다. 직접 설정하기 어렵다면 이 저장소 링크(`https://github.com/Leehyunbin0131/Oh-My-Orchestration`)를 사용 중인 코딩 에이전트에게 그대로 전달해 스킬 적용을 요청하시기 바랍니다.
+Once invoked, the Director routes the task through an entry gate and a Risk x Uncertainty check, opens only the gates it needs, delegates to specialized models across providers when isolation or independent review pays off, verifies results, and owns documentation and copy. Each child reads the common worker contract and only the task-specific leaves its assignment needs when it starts. The bundle includes 24 principles and the resources used by the 31 skills.
 
 ---
 
 After [installation](#installation), run **`/omo:setup`** (`$omo:setup` in Codex) to [choose models on this machine](#pick-models-for-this-machine). The repository ships no model assignments.
+
+To use the Director, start the task with **`/omo:mode`** in Claude Code or Antigravity, or select **`$omo:mode`** in Codex. The Director requires a direct invocation for each new task and stays active for that task's follow-ups.
 
 ## Architecture
 
@@ -26,7 +25,7 @@ After [installation](#installation), run **`/omo:setup`** (`$omo:setup` in Codex
 | **Playbooks** | Feature, Bug fix, Refactor and Docs & Chore share the same verification, review and completion criteria before delivery. |
 | **Executor** | Delegate only for context isolation, visual assets, or independent review. Docs and copy stay with the Director. |
 
-The exact conditions live in [`SKILL.md`](./skills/my-orchestration/SKILL.md).
+The exact conditions live in [`SKILL.md`](./skills/omo-mode/SKILL.md).
 
 ### Hub-and-Spoke Dynamic Routing
 
@@ -44,7 +43,7 @@ flowchart TD
   Result -->|Required check unavailable| Pending["Report incomplete work"]
 ```
 
-The Director loads stage guidance from the [leaf routing matrix](./skills/my-orchestration/library/leaves.md). Each handoff starts with the [worker contract](./skills/my-orchestration/library/worker.md) and absolute paths to the selected leaves. Builders report affected callers, observable changes, preserved behavior, commands, results and gaps. The Director independently verifies the affected behavior and syncs docs at verified milestones or PR closeout.
+The Director loads stage guidance from the [leaf routing matrix](./skills/omo-mode/library/leaves.md). Each handoff starts with the [worker contract](./skills/omo-mode/library/worker.md) and absolute paths to the selected leaves. Builders report affected callers, observable changes, preserved behavior, commands, results and gaps. The Director independently verifies the affected behavior and syncs docs at verified milestones or PR closeout.
 
 ## Run a leaf directly
 
@@ -93,7 +92,7 @@ Each `SKILL.md` registers `name: omo:<name>`, while its folder stays `omo-<name>
 git clone https://github.com/Leehyunbin0131/Oh-My-Orchestration.git
 cd Oh-My-Orchestration
 
-./install.sh  # Director, library, and all 31 omo:<name> skills
+./install.sh  # omo:mode, its library, and 31 on-demand skills
 ```
 
 The installer finds existing T3 Code Antigravity profiles and installs into each profile's skills directory. It also installs into the Claude Code and Codex skills directories.
@@ -106,6 +105,8 @@ The installer finds existing T3 Code Antigravity profiles and installs into each
 
 Set `T3CODE_HOME` if T3 Code uses a custom home directory. If no Antigravity profile exists, the installer still installs into the Claude Code and Codex directories.
 
+On upgrade, the installer archives the previous Director folder alongside the skills directory. Start a fresh session to use `omo:mode`.
+
 ### Project-Local Install
 
 Set `GEMINI_SKILLS_DIR` to install into one directory. For a Codex project-local install, point it to the project's `.agents/skills/` directory.
@@ -117,7 +118,7 @@ GEMINI_SKILLS_DIR="/absolute/path/to/project/.agents/skills" ./install.sh
 ### Pick models for this machine
 
 1. In a T3 session with Node.js available, run `/omo:setup` or `$omo:setup` in Codex. Select from the providers and models available for delegation. Architect, Builder and code-based Visual can explicitly inherit the session model. The reviewer needs both `medium` and `xhigh` and must be independent of the author.
-2. Choose a budget. For explicitly selected models, `large` keeps the [starting efforts](./skills/my-orchestration/models.md), `medium` lowers them one step and `small` two, down to `low`. Reviewer effort follows risk.
+2. Choose a budget. For explicitly selected models, `large` keeps the [starting efforts](./skills/omo-mode/models.md), `medium` lowers them one step and `small` two, down to `low`. Reviewer effort follows risk.
 3. Confirm all four selections. Setup validates them and writes `~/.config/oh-my-orchestration/models.md` (under `$XDG_CONFIG_HOME` when absolute). New threads use the saved choices. A per-thread request takes precedence.
 
 Reinstalling leaves the local file intact. If you have an older partial file, run setup again to fill in missing roles. Until a required role is configured, the Director asks for setup before delegation. Tasks handled directly do not require setup.
@@ -135,14 +136,12 @@ Oh-My-Orchestration/
 │   ├── auto-routing.png
 │   └── src/
 │       └── auto-routing.py             # Pillow generator for auto-routing.png
-├── docs/
-│   └── ai-agent-orchestration-guide-ko.md  # Deep-dive Korean blog guide (overview, tools, architecture)
 ├── examples/
 │   └── claude-code-subagents/          # Starter read-only subagent definitions for Claude Code
 │       ├── scout-readonly.md
 │       └── reviewer-readonly.md
 ├── skills/
-│   ├── my-orchestration/
+│   ├── omo-mode/
 │   │   ├── SKILL.md                    # Director routing, playbooks, BRIEF, and safety rules
 │   │   ├── models.md                   # Role selection rules and starting efforts
 │   │   └── library/                    # Worker contract, leaf routing, 24 principles, and MIT notices
@@ -161,4 +160,4 @@ Oh-My-Orchestration/
 
 ## License
 
-[MIT](./LICENSE). Bundled upstream work is credited in the [library notice](./skills/my-orchestration/library/NOTICE.md).
+[MIT](./LICENSE). Bundled upstream work is credited in the [library notice](./skills/omo-mode/library/NOTICE.md).
