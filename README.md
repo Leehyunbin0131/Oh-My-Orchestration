@@ -4,9 +4,6 @@ A self-contained **Hub-and-Spoke Director with Lazy Leaves** for **T3 Code** and
 
 The Director routes each request through an entry gate and a Risk x Uncertainty check, opens only the gates it needs, delegates to specialized models across providers when isolation or independent review pays off, verifies results, and owns documentation and copy. Each child reads the common worker contract and only the task-specific leaves its assignment needs when it starts. The bundle includes 24 principles and the resources used by the 31 skills.
 
-> [!TIP]
-> **한국어 실전 블로그 가이드**: AI 코딩 에이전트 오케스트레이션의 개요, 장단점, 도구 생태계 비교(T3 Code · Orca · Paseo · Herdr 등), 세부 설계 원칙과 도입 로드맵은 [`docs/ai-agent-orchestration-guide-ko.md`](./docs/ai-agent-orchestration-guide-ko.md)에서 자세히 확인할 수 있습니다. 직접 설정하기 어렵다면 이 저장소 링크(`https://github.com/Leehyunbin0131/Oh-My-Orchestration`)를 사용 중인 코딩 에이전트에게 그대로 전달해 스킬 적용을 요청하시기 바랍니다.
-
 ---
 
 After [installation](#installation), run **`/omo:setup`** (`$omo:setup` in Codex) to [choose models on this machine](#pick-models-for-this-machine). The repository ships no model assignments.
@@ -135,8 +132,6 @@ Oh-My-Orchestration/
 │   ├── auto-routing.png
 │   └── src/
 │       └── auto-routing.py             # Pillow generator for auto-routing.png
-├── docs/
-│   └── ai-agent-orchestration-guide-ko.md  # Deep-dive Korean blog guide (overview, tools, architecture)
 ├── examples/
 │   └── claude-code-subagents/          # Starter read-only subagent definitions for Claude Code
 │       ├── scout-readonly.md
