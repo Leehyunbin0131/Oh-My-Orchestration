@@ -2,6 +2,8 @@
 
 The Director reads this file when it writes a BRIEF. Pick one row by playbook or task and one column by the delegate's role, then list 2-4 leaves after the worker contract. Use the linked `SKILL.md` files as the canonical leaves. When a leaf references another bundled skill by its upstream name, resolve it to the local `omo-<name>` entry.
 
+For a re-review, pick the row that matches the fix. Limit the BRIEF to the accepted findings, the fix diff since the last review and regressions reachable from that diff.
+
 | Task | Architect / Scout | Builder | Reviewer |
 | --- | --- | --- | --- |
 | Feature | [omo-architect](../../omo-architect/SKILL.md), [omo-how](../../omo-how/SKILL.md) | `principle-prove-it-works` by default; add [omo-tdd](../../omo-tdd/SKILL.md) or `principle-model-the-domain` with `principle-test-behavior-not-implementation` for logic, state, or testable behavior; add `principle-experience-first` for UI, theme, static-page, or UX work | [omo-interrogate](../../omo-interrogate/SKILL.md), [omo-blast-radius](../../omo-blast-radius/SKILL.md) |

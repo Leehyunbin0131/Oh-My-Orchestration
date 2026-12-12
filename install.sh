@@ -87,3 +87,5 @@ for skills_root in "${skills_roots[@]}"; do
     install_skill "$skills_root" "${skill_dir##*/}"
   done
 done
+
+echo 'Run /omo-setup (Codex: $omo-setup) in T3 to choose or update local delegate models.'
