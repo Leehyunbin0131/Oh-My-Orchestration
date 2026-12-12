@@ -44,7 +44,7 @@ const META_RE = /^#\s*(omo-sheet|budget):\s*(.*)$/;
 const BLOCK_RE = /^```omo-sheet[ \t]*\r?\n([\s\S]*?)^```[ \t]*\r?$/gm;
 
 const HEADER = [
-  "# Oh-My-Orchestration model sheet. Run /omo-setup to change your choices.",
+  "# Oh-My-Orchestration model sheet. Run /omo:setup to change your choices.",
   "# `inherit-parent` or `auto` runs that role on the Director's model (forbidden for reviewer).",
   "# omo-sheet: 1",
 ];
@@ -284,7 +284,7 @@ export function checkSheet(sheet, { defaults, catalog = null } = {}) {
   problems.push(...s.problems);
   for (const role of ROLES) {
     if (d.entries.get(role)?.needsChoice && !s.seen.has(role)) {
-      problems.push(`${role}: select a target with /omo-setup`);
+      problems.push(`${role}: select a target with /omo:setup`);
     }
   }
 

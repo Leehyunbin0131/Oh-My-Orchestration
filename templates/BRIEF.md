@@ -1,8 +1,8 @@
 # 7-Field Handoff `BRIEF` Templates
 
-Child delegates in T3 Code start with zero parent conversation history. Replace `<skills-root>` with the absolute installed skills directory the child can read. Keep the worker contract as the first line and add 2–4 absolute leaf paths for the current role and task. The examples use the Director's [leaf routing matrix](../skills/my-orchestration/library/leaves.md).
+Child delegates in T3 Code start with zero parent conversation history. Replace `<skills-root>` with the absolute installed skills directory the child can read. Keep the worker contract as the first line and add an absolute path for each leaf the role and task need, or none. The examples use the Director's [leaf routing matrix](../skills/my-orchestration/library/leaves.md).
 
-The current active session model acts as Director and owns user-facing documentation and copy. Resolve roles from the machine settings saved by `/omo-setup` as described in [models.md](../skills/my-orchestration/models.md). Replace each target placeholder with the resolved provider, model and options before dispatch. Use a Reviewer from a different model family than the change's author (the Builder, or the Director when it edited directly), including when overriding any role. Delegate only for context isolation or independent review; the Director makes small edits directly.
+The current active session model acts as Director and owns user-facing documentation and copy. Resolve roles from the machine settings saved by `/omo:setup` as described in [models.md](../skills/my-orchestration/models.md). Replace each target placeholder with the resolved provider, model and options before dispatch. Use a Reviewer from a different model family than the change's author (the Builder, or the Director when it edited directly), including when overriding any role. Delegate only for context isolation or independent review; the Director makes small edits directly.
 
 ---
 
@@ -30,12 +30,12 @@ RETURN:    Concise English blueprint with file boundaries, risks, and exact DONE
 ```text
 Read <skills-root>/my-orchestration/library/worker.md
 Read <skills-root>/omo-tdd/SKILL.md
-Read <skills-root>/omo-how/SKILL.md
 
 BRIEF FOR: <builder target and effort>
 ROLE:      builder
 GOAL:      <one-sentence implementation or failing-test-first fix outcome>
-CONTEXT:   <blueprint excerpt, target files, failure logs or repro/expected/actual>
+CONTEXT:   <relevant files, cause and constraints (from a read-only Scout when one ran),
+           blueprint excerpt, failure logs or repro/expected/actual>
 DONE WHEN: <command and expected result> proves <user-visible outcome> and preserves <invariant>.
 DO NOT:    Touch files outside <allowed paths>, edit .env*/migrations/CI config, or spawn subagents.
 RETURN:    Changed files, callers, before/after behavior, preserved behavior, commands, results and gaps.

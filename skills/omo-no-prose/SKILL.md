@@ -1,6 +1,6 @@
 ---
-name: omo-no-prose
-description: "Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation. Use for /no-prose."
+name: omo:no-prose
+description: "Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation. Use for /omo:no-prose."
 disable-model-invocation: true
 ---
 

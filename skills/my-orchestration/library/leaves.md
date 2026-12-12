@@ -1,23 +1,23 @@
 # Leaf Routing
 
-The Director reads this file when it writes a BRIEF. Pick one row by playbook or task and one column by the delegate's role, then list 2-4 leaves after the worker contract. Use the linked `SKILL.md` files as the canonical leaves. When a leaf references another bundled skill by its upstream name, resolve it to the local `omo-<name>` entry.
+The Director reads this file when it writes a BRIEF. Pick one row by playbook or task and one column by the delegate's role, then list only the leaves the assignment needs after the worker contract, or none. Use the linked `SKILL.md` files as the canonical leaves. A skill named `omo:<name>` lives at `<skills-root>/omo-<name>/SKILL.md`. Never give a Builder [omo:how](../../omo-how/SKILL.md): exploration is read-only work for the Architect / Scout.
 
 For a re-review, pick the row that matches the fix. Limit the BRIEF to the accepted findings, the fix diff since the last review and regressions reachable from that diff.
 
 | Task | Architect / Scout | Builder | Reviewer |
 | --- | --- | --- | --- |
-| Feature | [omo-architect](../../omo-architect/SKILL.md), [omo-how](../../omo-how/SKILL.md) | `principle-prove-it-works` by default; add [omo-tdd](../../omo-tdd/SKILL.md) or `principle-model-the-domain` with `principle-test-behavior-not-implementation` for logic, state, or testable behavior; add `principle-experience-first` for UI, theme, static-page, or UX work | [omo-interrogate](../../omo-interrogate/SKILL.md), [omo-blast-radius](../../omo-blast-radius/SKILL.md) |
-| Bug Fix | [omo-why](../../omo-why/SKILL.md), [omo-blast-radius](../../omo-blast-radius/SKILL.md) | [omo-tdd](../../omo-tdd/SKILL.md), [omo-fix-ci](../../omo-fix-ci/SKILL.md) for CI or [omo-how](../../omo-how/SKILL.md) for local bugs | [omo-interrogate](../../omo-interrogate/SKILL.md), [omo-blast-radius](../../omo-blast-radius/SKILL.md) |
-| Refactor | [omo-architect](../../omo-architect/SKILL.md), [omo-blast-radius](../../omo-blast-radius/SKILL.md) | [omo-deslop](../../omo-deslop/SKILL.md), [omo-how](../../omo-how/SKILL.md) | [omo-interrogate](../../omo-interrogate/SKILL.md), [omo-blast-radius](../../omo-blast-radius/SKILL.md) |
-| Docs & Chore | [omo-blast-radius](../../omo-blast-radius/SKILL.md) for references to the changed names, `principle-guard-the-context-window` | `principle-subtract-before-you-add`, `principle-prove-it-works` | [omo-blast-radius](../../omo-blast-radius/SKILL.md), `principle-prove-it-works` |
-| Perf / Control / Eval | [omo-how](../../omo-how/SKILL.md), `principle-explain-the-number` | `principle-prove-it-works` plus [omo-benchmark-checklist](../../omo-benchmark-checklist/SKILL.md) for perf, [omo-create-verification-skill](../../omo-create-verification-skill/SKILL.md) for control, [omo-no-prose](../../omo-no-prose/SKILL.md) for prose ablation, or `principle-explain-the-number` for other evals | [omo-interrogate](../../omo-interrogate/SKILL.md), `principle-explain-the-number` |
-| Investigation | [omo-how](../../omo-how/SKILL.md), [omo-why](../../omo-why/SKILL.md) or [omo-recall](../../omo-recall/SKILL.md) for session history | [omo-how](../../omo-how/SKILL.md), [omo-blast-radius](../../omo-blast-radius/SKILL.md) for an authorized probe | [omo-interrogate](../../omo-interrogate/SKILL.md), [omo-blast-radius](../../omo-blast-radius/SKILL.md) |
+| Feature | [omo:architect](../../omo-architect/SKILL.md), [omo:how](../../omo-how/SKILL.md) | `principle-prove-it-works` by default; add [omo:tdd](../../omo-tdd/SKILL.md) or `principle-model-the-domain` with `principle-test-behavior-not-implementation` for logic, state, or testable behavior; add `principle-experience-first` for UI, theme, static-page, or UX work | [omo:interrogate](../../omo-interrogate/SKILL.md), [omo:blast-radius](../../omo-blast-radius/SKILL.md) |
+| Bug Fix | [omo:why](../../omo-why/SKILL.md), [omo:blast-radius](../../omo-blast-radius/SKILL.md) | [omo:tdd](../../omo-tdd/SKILL.md), plus [omo:fix-ci](../../omo-fix-ci/SKILL.md) for CI | [omo:interrogate](../../omo-interrogate/SKILL.md), [omo:blast-radius](../../omo-blast-radius/SKILL.md) |
+| Refactor | [omo:architect](../../omo-architect/SKILL.md), [omo:blast-radius](../../omo-blast-radius/SKILL.md) | [omo:deslop](../../omo-deslop/SKILL.md) | [omo:interrogate](../../omo-interrogate/SKILL.md), [omo:blast-radius](../../omo-blast-radius/SKILL.md) |
+| Docs & Chore | [omo:blast-radius](../../omo-blast-radius/SKILL.md) for references to the changed names, `principle-guard-the-context-window` | `principle-subtract-before-you-add`, `principle-prove-it-works` | [omo:blast-radius](../../omo-blast-radius/SKILL.md), `principle-prove-it-works` |
+| Perf / Control / Eval | [omo:how](../../omo-how/SKILL.md), `principle-explain-the-number` | `principle-prove-it-works` plus [omo:benchmark-checklist](../../omo-benchmark-checklist/SKILL.md) for perf, [omo:create-verification-skill](../../omo-create-verification-skill/SKILL.md) for control, [omo:no-prose](../../omo-no-prose/SKILL.md) for prose ablation, or `principle-explain-the-number` for other evals | [omo:interrogate](../../omo-interrogate/SKILL.md), `principle-explain-the-number` |
+| Investigation | [omo:how](../../omo-how/SKILL.md), [omo:why](../../omo-why/SKILL.md) or [omo:recall](../../omo-recall/SKILL.md) for session history | [omo:blast-radius](../../omo-blast-radius/SKILL.md) for an authorized probe | [omo:interrogate](../../omo-interrogate/SKILL.md), [omo:blast-radius](../../omo-blast-radius/SKILL.md) |
 
 For Visual work, use `principle-experience-first` and `principle-prove-it-works`.
 
 ## Principle Index
 
-Add relevant principles within the 2-4 leaf limit. Each lives at `principles/principle-<name>.md` next to this file.
+Add a principle only when the assignment needs it. Each lives at `principles/principle-<name>.md` next to this file.
 
 - `attack-the-premise` — test the assumption after repeated failed fixes.
 - `boundary-discipline` — validate at system boundaries.

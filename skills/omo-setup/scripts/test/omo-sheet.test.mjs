@@ -598,7 +598,7 @@ describe("draftSheet", () => {
     assert.equal(
       text,
       [
-        "# Oh-My-Orchestration model sheet. Run /omo-setup to change your choices.",
+        "# Oh-My-Orchestration model sheet. Run /omo:setup to change your choices.",
         "# `inherit-parent` or `auto` runs that role on the Director's model (forbidden for reviewer).",
         "# omo-sheet: 1",
         "# budget: large",
@@ -763,7 +763,7 @@ describe("omo-sheet CLI", () => {
   test("check requires local selections", () => {
     const r = run(["check", "/dev/null"]);
     assert.equal(r.status, 1, r.stderr);
-    assert.match(r.stdout, /reviewer: .*omo-setup/);
+    assert.match(r.stdout, /reviewer: .*\/omo:setup/);
   });
 
   test("check exits 1 with problems on stdout", () => {

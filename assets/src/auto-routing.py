@@ -150,7 +150,7 @@ GATES = [
     ("Ask the user", "red", "R3, intent changes to your rules, and forks no run can settle."),
 ]
 PLAYBOOKS = ["Feature", "Bug fix", "Refactor", "Docs & Chore", "Deliver"]
-CAPTION = ("Re-classify after every step · max 3 fix cycles · "
+CAPTION = ("Re-classify after every step · fix until checks pass or no approach remains · "
            "delegate only for context isolation or independent review")
 
 PAD = 22          # inner card padding
