@@ -6,7 +6,7 @@ description: >-
   requests in the main session. Do NOT activate in a delegated child worker thread whose
   prompt starts with `Read .../worker.md` or contains `BRIEF FOR:`; that worker follows
   only worker.md and its listed leaves. Hub-and-Spoke Director with risk-based routing,
-  gates that open only when triggered, 7-field BRIEF handoffs, and at most 3 fix cycles.
+  gates that open only when triggered, 7-field BRIEF handoffs, and evidence-driven fix loops.
 ---
 
 # Hub-and-Spoke Director with Lazy Leaves
@@ -15,7 +15,7 @@ The current session model is the Director. It owns routing, every `delegate_task
 
 ## 1. Roles and Models
 
-Before the first delegation in a thread, read [the role policy](models.md) and call `orchestrator_capabilities`. Resolve each role from a per-thread user choice or the local sheet created by `/omo-setup`. For missing choices, prompt for setup before dispatch. Never silently substitute a target.
+Before the first delegation in a thread, read [the role policy](models.md) and call `orchestrator_capabilities`. Resolve each role from a per-thread user choice or the local sheet created by `/omo:setup`. For missing choices, prompt for setup before dispatch. Never silently substitute a target.
 
 - **Director** (main thread, current session model): Q&A, routing, briefs, verification, reporting, documentation and copy at any size (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n), and every edit that does not earn a delegate.
 - **Architect/Scout** (read-only): scouting, blueprints, design pivots.
@@ -67,12 +67,12 @@ After every step:
 
 ## 4. Handoff BRIEF
 
-Children see zero parent history. Start every kickoff, native Visual workers included, with `Read <skills-root>/my-orchestration/library/worker.md`, where `<skills-root>` is the absolute parent of this skill's folder, readable in the child environment. Follow with 2-4 `Read <absolute-path>` lines for the leaves picked from [`library/leaves.md`](library/leaves.md). Then send seven labeled lines in concise English:
+Children see zero parent history. Start every kickoff, native Visual workers included, with `Read <skills-root>/my-orchestration/library/worker.md`, where `<skills-root>` is the absolute parent of this skill's folder, readable in the child environment. Follow with a `Read <absolute-path>` line for each leaf the assignment needs from [`library/leaves.md`](library/leaves.md), if any. Then send seven labeled lines in concise English:
 `BRIEF FOR` (provider/model) | `ROLE` | `GOAL` (1 sentence) | `CONTEXT` (files, decisions, blueprint, diff) | `DONE WHEN` (exit-0 command or objective checklist, never an opinion) | `DO NOT` (forbidden paths and commands, plus "Do NOT spawn subagents") | `RETURN` (exact report format).
 
 - **Scout**: return file/function boundaries, risks, and runnable verification commands.
-- **Builder**: include observable acceptance criteria and behavior to preserve in `DONE WHEN`. Request affected callers, before/after behavior, evidence and gaps in `RETURN`.
-- **Reviewer**: use a fresh read-only reviewer. State `DO NOT edit or fix. Report only.` Give the task diff, intent, user flow and invariants. Check the flow and preserved behavior first, then relevant failure paths and whether tests catch regressions. For storage changes, check edits during confirmation and preservation on write failure.
+- **Builder**: put the relevant files, cause and constraints in `CONTEXT`, from a read-only Scout when separate exploration was needed. Include observable acceptance criteria and behavior to preserve in `DONE WHEN`. Request affected callers, before/after behavior, evidence and gaps in `RETURN`.
+- **Reviewer**: use a fresh read-only reviewer. State `DO NOT edit or fix. Report only.` Give the task diff, intent, user flow and invariants. Check the flow and preserved behavior first, then relevant failure paths and whether tests catch regressions.
 - **Re-review**: supply accepted findings, original repros and changes since the last review. Rerun those repros and check regressions reachable from the fix. For either review, justify any expansion with a concrete dependency and potential harm.
 - **Reviewer return**: group numbered findings by root cause. Include `[Critical|Major|Minor|Nit]`, `file:line`, repro, expected and actual results, impact, likelihood, blocking recommendation and fix criteria. Separate `[Intent]` questions and unverified checks. Report `No issues found` only for completed checks.
 
@@ -82,12 +82,9 @@ Children see zero parent history. Start every kickoff, native Visual workers inc
 
 - **Sensitive-File Lock**: never edit `.env*`, DB migrations, or CI/deploy configs without explicit user approval.
 - **Verification**: never trust a verbal "fixed". Put a check on the surface the change affects (render, DOM, computed style, runtime output, boundary inputs) in `DONE WHEN`, and verify it again in the main thread. Typecheck, lint, or build alone never passes a UI or runtime change, and an inconclusive or wrong-surface result is unverified.
-- **Fix cycles** (`fix_cycle <= 3`). Count each round addressing failed verification or confirmed blockers once, including direct fixes. Write a failing regression test first when testable. A fresh fix delegate gets the original BRIEF, later directives, prior evidence and accepted findings only.
-  1. Fix the reproduced failure.
-  2. Test the shared assumption behind failed fixes. Return to read-only Design if it is wrong.
-  3. Make a final, narrowly scoped attempt.
+- **Fix loop**: before the first attempt, record a verifiable exit condition (the original repro plus `DONE WHEN`) and never relax it. Write a failing regression test first when testable. Revert an attempt that did not help, and change approach when progress stalls. When two or more fixes on the same premise fail the same check, write the premise down and test it directly ([attack the premise](library/principles/principle-attack-the-premise.md)) before another fix. Return to read-only Design if it is wrong. A fresh fix delegate gets the original BRIEF, later directives, prior evidence and accepted findings only.
 - **After each fix**, rerun the original repro and affected checks. Apply Section 2 for the first review. After review, request a fresh focused re-review only for a blocker fix or a new risk that independently triggers review. For blocker fixes retain at least the prior review effort. Verified minor edits alone need no re-review.
-- **Completion** requires verified acceptance criteria and invariants, all required reviews and no open blockers. Report deferred or rejected items with reasons and any verification gaps. If required checks are unavailable, report the work as incomplete. If failures or blockers remain after round three, stop before a fourth and report the rounds, diagnosis, files, tests and 2–3 options in Korean.
+- **Completion** requires verified acceptance criteria and invariants, all required reviews and no open blockers. Report deferred or rejected items with reasons and any verification gaps. If a required check cannot run or no viable approach remains, stop, report the work as incomplete, and give the attempts, evidence, open issues and 2–3 options in Korean.
 - **Handoff cap**: at most 6 consecutive unattended `delegate_task` dispatches unless the user chose a hands-off mode such as `/goal`. Check in before the 7th.
 
 ## 6. Operations, Language & Overrides

@@ -1,6 +1,6 @@
 ---
-name: omo-sharpen
-description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
+name: omo:sharpen
+description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /omo:sharpen."
 disable-model-invocation: true
 ---
 

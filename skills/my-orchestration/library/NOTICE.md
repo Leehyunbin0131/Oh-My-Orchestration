@@ -1,15 +1,15 @@
 # Vendored skill and principle notices
 
 Oh-My-Orchestration bundles the following MIT-licensed work. The local source
-snapshot was t3-pstack 2.11.0, and `omo-setup` adapts `setup-pstack` from
+snapshot was t3-pstack 2.11.0, and `omo:setup` adapts `setup-pstack` from
 t3-pstack `main` at commit `6b208b7715c4`. The links record provenance for the
 bundled text and tools.
 
 | Included work | Source | Copyright |
 | --- | --- | --- |
 | Skills, principles, and their bundled resources | [pstack](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack) | 2026 Lauren Tan |
-| `deslop`, `fix-ci`, `fix-merge-conflicts`, `get-pr-comments`, `make-pr-easy-to-review`, and `what-did-i-get-done` | [cursor-team-kit](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/cursor-team-kit) | 2026 Cursor |
-| T3 adaptations and additions, including the worker contract used as a reference, and `omo-setup`, adapted from `setup-pstack` and its `t3-sheet.mjs` and `read-sheet.sh` | [t3-pstack](https://github.com/chhoumann/t3-pstack/blob/main/NOTICE.md) | 2026 Christian Bager Bach Houmann |
+| `omo:deslop`, `omo:fix-ci`, `omo:fix-merge-conflicts`, `omo:get-pr-comments`, `omo:make-pr-easy-to-review`, and `omo:what-did-i-get-done` | [cursor-team-kit](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/cursor-team-kit) | 2026 Cursor |
+| T3 adaptations and additions, including the worker contract used as a reference, and `omo:setup`, adapted from `setup-pstack` and its `t3-sheet.mjs` and `read-sheet.sh` | [t3-pstack](https://github.com/chhoumann/t3-pstack/blob/main/NOTICE.md) | 2026 Christian Bager Bach Houmann |
 
 ## MIT License
 

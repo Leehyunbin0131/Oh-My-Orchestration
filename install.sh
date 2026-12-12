@@ -13,7 +13,7 @@ Set T3CODE_HOME for a custom T3 Code home (default: ~/.t3).
 Set GEMINI_SKILLS_DIR to install into a single directory.
 
 Options:
-  (default)       Install my-orchestration, its library, and all omo-* skills
+  (default)       Install my-orchestration, its library, and all omo:<name> skills
   -h, --help      Show this help message
 EOF
 }
@@ -88,4 +88,4 @@ for skills_root in "${skills_roots[@]}"; do
   done
 done
 
-echo 'Run /omo-setup (Codex: $omo-setup) in T3 to choose or update local delegate models.'
+echo 'Run /omo:setup (Codex: $omo:setup) in T3 to choose or update local delegate models.'

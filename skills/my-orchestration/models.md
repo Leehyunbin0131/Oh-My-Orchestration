@@ -1,11 +1,11 @@
 # Delegate model policy
 
-The Director stays on the current session. Run `/omo-setup` (`$omo-setup` in Codex) to choose delegates from this machine's T3 catalog. This file defines roles and starting efforts only. `choose` is a setup instruction and cannot be dispatched.
+The Director stays on the current session. Run `/omo:setup` (`$omo:setup` in Codex) to choose delegates from this machine's T3 catalog. This file defines roles and starting efforts only. `choose` is a setup instruction and cannot be dispatched.
 
 ## Resolve a role
 
 1. Honor an explicit per-thread choice for that role first. Otherwise read the local sheet with `sh "$skills_root/omo-setup/scripts/read-sheet.sh"`, where `skills_root` is the parent of this skill's directory. Exit 0 returns the sheet, 1 means absent. For any other exit, report stderr and stop.
-2. If the role is missing, direct the user to `/omo-setup` before delegating. A partial sheet from an earlier installation keeps its explicit choices. Never infer omitted models from prior versions. Tasks without delegates need no sheet.
+2. If the role is missing, direct the user to `/omo:setup` before delegating. A partial sheet from an earlier installation keeps its explicit choices. Never infer omitted models from prior versions. Tasks without delegates need no sheet.
 3. Check the selected provider, model and supported options against `orchestrator_capabilities`. Search for a missing ID before declaring it unavailable. Ask for a replacement if needed. Only explicit `inherit-parent` or `auto` uses the Director's model (omit `target`). Neither alias is valid for the reviewer.
 4. At review time, check the actual author's family, including inherited or per-thread choices. If independence cannot be established, ask for a compatible reviewer before dispatch.
 

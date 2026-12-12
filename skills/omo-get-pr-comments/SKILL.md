@@ -1,5 +1,5 @@
 ---
-name: omo-get-pr-comments
+name: omo:get-pr-comments
 description: Fetch and summarize review comments from the active pull request
 disable-model-invocation: true
 ---

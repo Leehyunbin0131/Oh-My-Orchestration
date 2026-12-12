@@ -1,15 +1,15 @@
 # Oh-My-Orchestration
 
-A self-contained **Hub-and-Spoke Director with Lazy Leaves** for **T3 Code** and **Antigravity**. Codex can invoke each of the 31 `omo-*` skills directly.
+A self-contained **Hub-and-Spoke Director with Lazy Leaves** for **T3 Code** and **Antigravity**. Codex can invoke each of the 31 `omo:<name>` skills directly.
 
-The Director routes each request through an entry gate and a Risk x Uncertainty check, opens only the gates it needs, delegates to specialized models across providers when isolation or independent review pays off, verifies results, and owns documentation and copy. Each child reads the common worker contract and two to four task-specific leaves when it starts. The bundle includes 24 principles and the resources used by the 31 skills.
+The Director routes each request through an entry gate and a Risk x Uncertainty check, opens only the gates it needs, delegates to specialized models across providers when isolation or independent review pays off, verifies results, and owns documentation and copy. Each child reads the common worker contract and only the task-specific leaves its assignment needs when it starts. The bundle includes 24 principles and the resources used by the 31 skills.
 
 > [!TIP]
 > **한국어 실전 블로그 가이드**: AI 코딩 에이전트 오케스트레이션의 개요, 장단점, 도구 생태계 비교(T3 Code · Orca · Paseo · Herdr 등), 세부 설계 원칙과 도입 로드맵은 [`docs/ai-agent-orchestration-guide-ko.md`](./docs/ai-agent-orchestration-guide-ko.md)에서 자세히 확인할 수 있습니다. 직접 설정하기 어렵다면 이 저장소 링크(`https://github.com/Leehyunbin0131/Oh-My-Orchestration`)를 사용 중인 코딩 에이전트에게 그대로 전달해 스킬 적용을 요청하시기 바랍니다.
 
 ---
 
-After [installation](#installation), run **`/omo-setup`** (`$omo-setup` in Codex) to [choose models on this machine](#pick-models-for-this-machine). The repository ships no model assignments.
+After [installation](#installation), run **`/omo:setup`** (`$omo:setup` in Codex) to [choose models on this machine](#pick-models-for-this-machine). The repository ships no model assignments.
 
 ## Architecture
 
@@ -39,8 +39,8 @@ flowchart TD
   Director <-->|Brief and evidence| Reviewer["Reviewer"]
   Director -->|Re-evaluate| Result{Verification}
   Result -->|Required checks and reviews passed| Done["Sync docs and report"]
-  Result -->|Failure or blocker, up to 3 fixes| Director
-  Result -->|Still blocked after 3 fixes| Stop["Report blocker and options"]
+  Result -->|Failure or blocker: fix and rerun the checks| Director
+  Result -->|No viable approach left| Stop["Report evidence, open issues and options"]
   Result -->|Required check unavailable| Pending["Report incomplete work"]
 ```
 
@@ -48,7 +48,15 @@ The Director loads stage guidance from the [leaf routing matrix](./skills/my-orc
 
 ## Run a leaf directly
 
-Use `/omo-<name>` on hosts with slash skill invocation or `$omo-<name>` in Codex. For example, `/omo-how` explains a subsystem and `$omo-blast-radius` checks how a change could affect its callers. Each leaf is configured for explicit invocation and can also be read by path in a Director handoff.
+Use `/omo:<name>` on hosts with slash skill invocation or `$omo:<name>` in Codex. For example, `/omo:how` explains a subsystem and `$omo:blast-radius` checks how a change could affect its callers. Each leaf is configured for explicit invocation and can also be read by path in a Director handoff.
+
+Each `SKILL.md` registers `name: omo:<name>`, while its folder stays `omo-<name>` because `:` is not a valid path character on Windows. In T3 Code, use the form for the thread's provider.
+
+| Host (tested version) | Direct invocation | Worker delegation |
+| --- | --- | --- |
+| Claude Code 2.1.346 | `/omo:<name>`. The folder name `/omo-<name>` also works and is what the command list shows. | The BRIEF lists `<skills-root>/omo-<name>/SKILL.md` and the worker reads it by path. An `omo:<name>` reference inside a leaf resolves to the same folder. |
+| Codex CLI 0.177.3 | `$omo:<name>` only. `$omo-<name>` does not load the skill. | Same as Claude Code. |
+| Antigravity CLI 1.5.30 | `/omo:<name>` only. `/omo-<name>` is not registered. | Same as Claude Code. |
 
 ---
 
@@ -70,7 +78,8 @@ Use `/omo-<name>` on hosts with slash skill invocation or `$omo-<name>` in Codex
 - **Evidence Over Claims**: Completion is decided by `DONE WHEN` output and the Director's own check on the affected surface. Testable bugs get a failing regression test before the fix.
 - **[Initial review](./templates/BRIEF.md#initial-review)** starts with the requested flow and behavior to preserve. Reviewers check relevant failure paths and test coverage. The Director reproduces findings, asks before changing the intent of a user rule and records reasons for deferral or rejection. Critical and Major defects block delivery, including rare data loss and failed acceptance criteria.
 - **[Re-review](./templates/BRIEF.md#re-review)** requires a fresh reviewer for blocker fixes or new risks that trigger review. Check the original failures and regressions reachable from the fix. Verified minor edits alone need no re-review.
-- **Circuit Breakers**: If blockers remain after three fix cycles, stop and report options. `.env*`, DB `migrations`, and CI/deploy configs need explicit approval. At most 6 unattended handoffs before checking in.
+- **Evidence-Driven Fix Loop**: No fixed round cap. Each fix reruns the original repro and affected checks against an exit condition that is never relaxed. Attempts that did not help are reverted, two failures on one premise trigger a direct test of that premise, and a dead end stops with evidence and options.
+- **Circuit Breakers**: `.env*`, DB `migrations`, and CI/deploy configs need explicit approval. At most 6 unattended handoffs before checking in.
 - **Worktree Hygiene**: One writer per overlapping path on the main checkout, `isolation: "worktree"` for large independent features, and at most 2-3 concurrent builders.
 - **Language Separation**: Internal briefs, reports, and reviews stay in concise English; user-facing replies and docs default to natural Korean (customizable in `SKILL.md`).
 
@@ -84,7 +93,7 @@ Use `/omo-<name>` on hosts with slash skill invocation or `$omo-<name>` in Codex
 git clone https://github.com/Leehyunbin0131/Oh-My-Orchestration.git
 cd Oh-My-Orchestration
 
-./install.sh  # Director, library, and all 31 omo-* skills
+./install.sh  # Director, library, and all 31 omo:<name> skills
 ```
 
 The installer finds existing T3 Code Antigravity profiles and installs into each profile's skills directory. It also installs into the Claude Code and Codex skills directories.
@@ -107,7 +116,7 @@ GEMINI_SKILLS_DIR="/absolute/path/to/project/.agents/skills" ./install.sh
 
 ### Pick models for this machine
 
-1. In a T3 session with Node.js available, run `/omo-setup` or `$omo-setup` in Codex. Select from the providers and models available for delegation. Architect, Builder and code-based Visual can explicitly inherit the session model. The reviewer needs both `medium` and `xhigh` and must be independent of the author.
+1. In a T3 session with Node.js available, run `/omo:setup` or `$omo:setup` in Codex. Select from the providers and models available for delegation. Architect, Builder and code-based Visual can explicitly inherit the session model. The reviewer needs both `medium` and `xhigh` and must be independent of the author.
 2. Choose a budget. For explicitly selected models, `large` keeps the [starting efforts](./skills/my-orchestration/models.md), `medium` lowers them one step and `small` two, down to `low`. Reviewer effort follows risk.
 3. Confirm all four selections. Setup validates them and writes `~/.config/oh-my-orchestration/models.md` (under `$XDG_CONFIG_HOME` when absolute). New threads use the saved choices. A per-thread request takes precedence.
 
@@ -121,7 +130,7 @@ Reinstalling leaves the local file intact. If you have an older partial file, ru
 Oh-My-Orchestration/
 ├── README.md
 ├── LICENSE
-├── install.sh                          # Installs the Director, library, and omo-* skills
+├── install.sh                          # Installs the Director, library, and omo:<name> skills
 ├── assets/
 │   ├── auto-routing.png
 │   └── src/
@@ -146,7 +155,7 @@ Oh-My-Orchestration/
 
 ## Customization
 
-- **Swap models/providers** by changing the active session for the Director or rerunning `/omo-setup` for delegates.
+- **Swap models/providers** by changing the active session for the Director or rerunning `/omo:setup` for delegates.
 - **Change user-facing language**: Edit Section 6 (`Operations, Language & Overrides`) in `SKILL.md` if you prefer English or another language for user replies and documentation.
 - **Per-thread overrides**: Simply tell the Director in chat (e.g., *"treat this as R2"* or *"use `xhigh` for the builder"*); per-thread overrides work without modifying `SKILL.md`.
 

@@ -1,6 +1,6 @@
 ---
-name: omo-setup
-description: "Choose T3 providers, models and a reasoning budget for this machine. Run /omo-setup on first use or to update the local delegate settings."
+name: omo:setup
+description: "Choose T3 providers, models and a reasoning budget for this machine. Run /omo:setup on first use or to update the local delegate settings."
 disable-model-invocation: true
 ---
 
@@ -67,8 +67,8 @@ Report success only after a successful write and read-back matching the candidat
 
 ### 7. Offer a verification skill (optional)
 
-Check whether the project has a way to drive the real app for proof (a `verify-*` skill or an existing harness). If not, offer once: "want a project-local verification skill, so agents can drive the app the way a user does and prove changes work? I can generate one with /omo-create-verification-skill." On yes, read `"$skills_root/omo-create-verification-skill/SKILL.md"` and follow it. Do not call the Skill tool for it, since that tool refuses a skill only the user may invoke. On no, move on.
+Check whether the project has a way to drive the real app for proof (a `verify-*` skill or an existing harness). If not, offer once: "want a project-local verification skill, so agents can drive the app the way a user does and prove changes work? I can generate one with /omo:create-verification-skill." On yes, read `"$skills_root/omo-create-verification-skill/SKILL.md"` and follow it. Do not call the Skill tool for it, since that tool refuses a skill only the user may invoke. On no, move on.
 
 ### 8. Offer a formal verification skill (optional)
 
-Check whether the project already has a formal verification skill (one that runs a model checker, a proof, or another verifier against the code). If not, offer once: "want a formal verification skill, so agents can prove a key property of your code holds in every case in scope, not only the cases tests reach? I can generate one with /omo-create-formal-verification-skill." On yes, read `"$skills_root/omo-create-formal-verification-skill/SKILL.md"` and follow it, again without the Skill tool. On no, move on.
+Check whether the project already has a formal verification skill (one that runs a model checker, a proof, or another verifier against the code). If not, offer once: "want a formal verification skill, so agents can prove a key property of your code holds in every case in scope, not only the cases tests reach? I can generate one with /omo:create-formal-verification-skill." On yes, read `"$skills_root/omo-create-formal-verification-skill/SKILL.md"` and follow it, again without the Skill tool. On no, move on.
