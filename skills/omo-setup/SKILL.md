@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Set up Oh-My-Orchestration models
 
-Save all four delegate choices outside the repository at the path printed by `read-sheet.sh --path` (`~/.config/oh-my-orchestration/models.md`, or under an absolute `$XDG_CONFIG_HOME`). Reinstallation preserves this sheet. The [bundled policy](../my-orchestration/models.md) specifies starting efforts only. Never write local choices into the installation or project.
+Save all four delegate choices outside the repository at the path printed by `read-sheet.sh --path` (`~/.config/oh-my-orchestration/models.md`, or under an absolute `$XDG_CONFIG_HOME`). Reinstallation preserves this sheet. The [bundled policy](../omo-mode/models.md) specifies starting efforts only. Never write local choices into the installation or project.
 
 Every command below uses three shell variables. Set them at the start of each shell you run commands in, and keep every use inside double quotes so spaces or `$(...)` in a path never split or expand:
 
