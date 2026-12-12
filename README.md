@@ -1,13 +1,15 @@
 # Oh-My-Orchestration
 
-A self-contained **Hub-and-Spoke Director with Lazy Leaves** for **T3 Code** and **Antigravity**. Codex can invoke each of the 30 `omo-*` skills directly.
+A self-contained **Hub-and-Spoke Director with Lazy Leaves** for **T3 Code** and **Antigravity**. Codex can invoke each of the 31 `omo-*` skills directly.
 
-The Director routes each request through an entry gate and a Risk x Uncertainty check, opens only the gates it needs, delegates to specialized models across providers when isolation or independent review pays off, verifies results, and owns documentation and copy. Each child reads the common worker contract and two to four task-specific leaves when it starts. The bundle includes 24 principles and the resources used by the 30 skills.
+The Director routes each request through an entry gate and a Risk x Uncertainty check, opens only the gates it needs, delegates to specialized models across providers when isolation or independent review pays off, verifies results, and owns documentation and copy. Each child reads the common worker contract and two to four task-specific leaves when it starts. The bundle includes 24 principles and the resources used by the 31 skills.
 
 > [!TIP]
 > **한국어 실전 블로그 가이드**: AI 코딩 에이전트 오케스트레이션의 개요, 장단점, 도구 생태계 비교(T3 Code · Orca · Paseo · Herdr 등), 세부 설계 원칙과 도입 로드맵은 [`docs/ai-agent-orchestration-guide-ko.md`](./docs/ai-agent-orchestration-guide-ko.md)에서 자세히 확인할 수 있습니다. 직접 설정하기 어렵다면 이 저장소 링크(`https://github.com/Leehyunbin0131/Oh-My-Orchestration`)를 사용 중인 코딩 에이전트에게 그대로 전달해 스킬 적용을 요청하시기 바랍니다.
 
 ---
+
+After [installation](#installation), run **`/omo-setup`** (`$omo-setup` in Codex) to [choose models on this machine](#pick-models-for-this-machine). The repository ships no model assignments.
 
 ## Architecture
 
@@ -18,9 +20,10 @@ The Director routes each request through an entry gate and a Risk x Uncertainty 
 | Step | Rule |
 | :--- | :--- |
 | **Entry gate** | Questions are answered directly. A micro edit (one value in one place) gets a `file:line` snippet and is applied only on request. Everything else is classified first. |
-| **Classify** | Risk `R0`-`R3` (no behavior change, local, shared, irreversible or sensitive) x Uncertainty (`Known` or `Unknown`). A small `Known` `R0` change, or a small `Known` `R1` change with a test, takes the fast path: the Director edits and verifies it directly. |
-| **Gates** | Scout, Design, Ask, and Review open only when triggered. Review strength follows risk and always comes from a model family different from the change's author. |
-| **Playbooks** | Feature, Bug fix, Refactor, Docs & Chore, and Deliver. |
+| **Classify** | Record risk (`R0` unchanged, `R1` local, `R2` shared, `R3` irreversible or sensitive) and uncertainty (`Known` or `Unknown`). Updating a single role's model ID and its documentation stays R1 if the effect is local and policy stays intact. |
+| **Fast path** | The Director can directly edit a Known R0 or tested R1 change that needs one file, one check and no delegation. A qualifying test fails before the change and passes afterward. |
+| **Gates** | Scout, Design and Ask open only when triggered. After verification the Director checks the actual impact again. R0 and tested R1 skip independent review even outside the fast path. Other changes require a reviewer from a different model family than the author. |
+| **Playbooks** | Feature, Bug fix, Refactor and Docs & Chore share the same verification, review and completion criteria before delivery. |
 | **Executor** | Delegate only for context isolation, visual assets, or independent review. Docs and copy stay with the Director. |
 
 The exact conditions live in [`SKILL.md`](./skills/my-orchestration/SKILL.md).
@@ -35,12 +38,13 @@ flowchart TD
   Director <-->|Brief and evidence| Visual["Visual / Asset"]
   Director <-->|Brief and evidence| Reviewer["Reviewer"]
   Director -->|Re-evaluate| Result{Verification}
-  Result -->|Pass| Done["Sync docs and report"]
-  Result -->|Fix cycle 1–3| Director
-  Result -->|Blocker after cycle 3| Stop["Report blocker and options"]
+  Result -->|Required checks and reviews passed| Done["Sync docs and report"]
+  Result -->|Failure or blocker, up to 3 fixes| Director
+  Result -->|Still blocked after 3 fixes| Stop["Report blocker and options"]
+  Result -->|Required check unavailable| Pending["Report incomplete work"]
 ```
 
-The Director loads stage guidance from the [leaf routing matrix](./skills/my-orchestration/library/leaves.md). Each handoff starts with the [worker contract](./skills/my-orchestration/library/worker.md) and absolute paths to the selected leaves. Children execute their assigned work and return command evidence. The Director reruns review evidence and syncs docs at verified milestones or PR closeout.
+The Director loads stage guidance from the [leaf routing matrix](./skills/my-orchestration/library/leaves.md). Each handoff starts with the [worker contract](./skills/my-orchestration/library/worker.md) and absolute paths to the selected leaves. Builders report affected callers, observable changes, preserved behavior, commands, results and gaps. The Director independently verifies the affected behavior and syncs docs at verified milestones or PR closeout.
 
 ## Run a leaf directly
 
@@ -48,17 +52,15 @@ Use `/omo-<name>` on hosts with slash skill invocation or `$omo-<name>` in Codex
 
 ---
 
-## Model Roster
+## Roles and local settings
 
-The source of truth is [`models.md`](./skills/my-orchestration/models.md). Edit it to swap delegate models without touching the routing rules.
-
-| Role | Provider | Model | Options | Scope |
-| :--- | :--- | :--- | :--- | :--- |
-| **Director / PM & Docs** | Active session provider | Current active session model | Session options | Routing, 7-field briefs, verification, fix-cycle cap, reporting, small direct edits that do not earn a delegate, and direct docs and copy (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n) |
-| **Architect / Scout** | `claudeAgent` | `claude-opus-5-5` | `{"effort": "xhigh"}` | Read-only scouting, architecture blueprints, mid-flight design pivots |
-| **Code Worker / Builder** | `claudeAgent` | `claude-opus-5-5` | `{"effort": "medium"}` | Large or parallel edits, worktree slices, failing-test-first fixes |
-| **Visual / Asset Designer** | Native / `codex` | `image-generator` / `gpt-6.2-sol` | `--` / `{"reasoningEffort": "medium"}` | Raster art/icons/banners (`image-generator`); charts/SVG/GIF scripts (`gpt-6.2-sol`) |
-| **Playtester / Senior Reviewer** | `codex` | `gpt-6.2-astra` | `{"reasoningEffort": "xhigh"}` for R2+, `"medium"` for R1 without a test | Read-only independent cross-provider playtesting & test-quality audit |
+| Role | Selection | Responsibility |
+| --- | --- | --- |
+| Director | Current session | Routing, verification, documentation and small edits |
+| Architect / Scout | `architect` | Read-only exploration and design |
+| Builder | `builder` | Implementation, fixes and regression tests |
+| Visual | `visual` for code, native tool for raster images | Charts, diagrams and assets |
+| Reviewer | `reviewer` in a different family from the author | Read-only review at `xhigh` for R2+ or `medium` for untested R1 |
 
 ---
 
@@ -66,8 +68,9 @@ The source of truth is [`models.md`](./skills/my-orchestration/models.md). Edit 
 
 - **7-Field `BRIEF`**: Every child starts with zero parent history, so each handoff carries `BRIEF FOR`, `ROLE`, `GOAL`, `CONTEXT`, `DONE WHEN` (an exit-0 command or objective checklist, never an opinion), `DO NOT`, and `RETURN`. See [`templates/BRIEF.md`](./templates/BRIEF.md).
 - **Evidence Over Claims**: Completion is decided by `DONE WHEN` output and the Director's own check on the affected surface. Testable bugs get a failing regression test before the fix.
-- **Reviewer Checklist**: The Reviewer audits code and test quality against empty/null and boundary inputs, concurrency, failing I/O, Unicode, auth, and blueprint drift, and reports only reproducible defects. The Director triages every finding before acting and asks you before a fix that would change the intent of a rule you set.
-- **Circuit Breakers**: At most 3 fix cycles, then a hard stop with options. `.env*`, DB `migrations`, and CI/deploy configs need explicit approval. At most 6 unattended handoffs before checking in.
+- **[Initial review](./templates/BRIEF.md#initial-review)** starts with the requested flow and behavior to preserve. Reviewers check relevant failure paths and test coverage. The Director reproduces findings, asks before changing the intent of a user rule and records reasons for deferral or rejection. Critical and Major defects block delivery, including rare data loss and failed acceptance criteria.
+- **[Re-review](./templates/BRIEF.md#re-review)** requires a fresh reviewer for blocker fixes or new risks that trigger review. Check the original failures and regressions reachable from the fix. Verified minor edits alone need no re-review.
+- **Circuit Breakers**: If blockers remain after three fix cycles, stop and report options. `.env*`, DB `migrations`, and CI/deploy configs need explicit approval. At most 6 unattended handoffs before checking in.
 - **Worktree Hygiene**: One writer per overlapping path on the main checkout, `isolation: "worktree"` for large independent features, and at most 2-3 concurrent builders.
 - **Language Separation**: Internal briefs, reports, and reviews stay in concise English; user-facing replies and docs default to natural Korean (customizable in `SKILL.md`).
 
@@ -81,7 +84,7 @@ The source of truth is [`models.md`](./skills/my-orchestration/models.md). Edit 
 git clone https://github.com/Leehyunbin0131/Oh-My-Orchestration.git
 cd Oh-My-Orchestration
 
-./install.sh  # Director, library, and all 30 omo-* skills
+./install.sh  # Director, library, and all 31 omo-* skills
 ```
 
 The installer finds existing T3 Code Antigravity profiles and installs into each profile's skills directory. It also installs into the Claude Code and Codex skills directories.
@@ -102,6 +105,14 @@ Set `GEMINI_SKILLS_DIR` to install into one directory. For a Codex project-local
 GEMINI_SKILLS_DIR="/absolute/path/to/project/.agents/skills" ./install.sh
 ```
 
+### Pick models for this machine
+
+1. In a T3 session with Node.js available, run `/omo-setup` or `$omo-setup` in Codex. Select from the providers and models available for delegation. Architect, Builder and code-based Visual can explicitly inherit the session model. The reviewer needs both `medium` and `xhigh` and must be independent of the author.
+2. Choose a budget. For explicitly selected models, `large` keeps the [starting efforts](./skills/my-orchestration/models.md), `medium` lowers them one step and `small` two, down to `low`. Reviewer effort follows risk.
+3. Confirm all four selections. Setup validates them and writes `~/.config/oh-my-orchestration/models.md` (under `$XDG_CONFIG_HOME` when absolute). New threads use the saved choices. A per-thread request takes precedence.
+
+Reinstalling leaves the local file intact. If you have an older partial file, run setup again to fill in missing roles. Until a required role is configured, the Director asks for setup before delegation. Tasks handled directly do not require setup.
+
 ---
 
 ## Repository Layout
@@ -113,7 +124,6 @@ Oh-My-Orchestration/
 ├── install.sh                          # Installs the Director, library, and omo-* skills
 ├── assets/
 │   ├── auto-routing.png
-│   ├── dynamic-routing.png
 │   └── src/
 │       └── auto-routing.py             # Pillow generator for auto-routing.png
 ├── docs/
@@ -125,9 +135,9 @@ Oh-My-Orchestration/
 ├── skills/
 │   ├── my-orchestration/
 │   │   ├── SKILL.md                    # Director routing, playbooks, BRIEF, and safety rules
-│   │   ├── models.md                   # Delegate model sheet (provider, model, options per role)
+│   │   ├── models.md                   # Role selection rules and starting efforts
 │   │   └── library/                    # Worker contract, leaf routing, 24 principles, and MIT notices
-│   └── omo-<name>/                    # 30 on-demand skills with their resources
+│   └── omo-<name>/                    # 31 on-demand skills with their resources
 └── templates/
     └── BRIEF.md                        # Reusable 7-field handoff brief templates by role
 ```
@@ -136,7 +146,7 @@ Oh-My-Orchestration/
 
 ## Customization
 
-- **Swap models/providers**. Select a session model to change the Director. To change a delegate, edit [`models.md`](./skills/my-orchestration/models.md) and reinstall.
+- **Swap models/providers** by changing the active session for the Director or rerunning `/omo-setup` for delegates.
 - **Change user-facing language**: Edit Section 6 (`Operations, Language & Overrides`) in `SKILL.md` if you prefer English or another language for user replies and documentation.
 - **Per-thread overrides**: Simply tell the Director in chat (e.g., *"treat this as R2"* or *"use `xhigh` for the builder"*); per-thread overrides work without modifying `SKILL.md`.
 
