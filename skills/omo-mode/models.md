@@ -20,6 +20,12 @@ reviewer: choose
 
 The setup budget keeps these starting efforts for `large` or lowers them by one step for `medium` and two for `small`, stopping at `low`. Setup maps effort to the selected model's supported option. Inherited roles use the session settings.
 
+## Token-Efficient Role Pairing
+
+To keep total orchestrated token consumption at or below a single-model (`Opus high`) baseline while preserving strict cross-family review independence and flagship model quality:
+- Run implementation on **`claudeAgent/claude-opus-5-5` at `effort=medium`** (Opus's default effort, avoiding solo `high` thinking inflation because independent cross-family review covers edge-case verification; escalate to `high` only for `R3` architecture) and pair it with **`codex/gpt-6.3-astra`** as the cross-family `reviewer` (ultra-low cold-start, high prompt caching, supporting both `medium` and `xhigh`).
+- For cohesive single-package `R2` tasks (`<=8` files), let the Director implement directly (`builder: inherit-parent`) rather than spawning a second Claude Builder session (which duplicates Claude's session boot overhead); delegate to a separate `builder` only for large `>8`-file multi-subsystem edits or explicit worktree isolation.
+
 | Role | Key | Execution |
 | --- | --- | --- |
 | Architect / Scout | `architect` | Read-only design and exploration |

@@ -37,56 +37,64 @@ GOAL:      <one-sentence implementation or failing-test-first fix outcome>
 CONTEXT:   <relevant files, cause and constraints (from a read-only Scout when one ran),
            blueprint excerpt, failure logs or repro/expected/actual>
 DONE WHEN: <command and expected result> proves <user-visible outcome> and preserves <invariant>.
+           Keep automated checks for <required paths and testable fixes> in the delivered suite.
 DO NOT:    Touch files outside <allowed paths>, edit .env*/migrations/CI config, or spawn subagents.
-RETURN:    Changed files, callers, before/after behavior, preserved behavior, commands, results and gaps.
+RETURN:    Changed files, callers, before/after behavior, invariants and gaps. Map each required
+           outcome to a test location, command, failure evidence and final result.
 ```
 
 ---
 
 ## 3. Independent review
 
-Use the locally selected reviewer with the [review gate](../skills/omo-mode/SKILL.md#2-routing) effort (`xhigh` for R2+, `medium` for untested R1). Choose one template and substitute leaves from the routing matrix.
+Use the locally selected reviewer with the [review gate](../skills/omo-mode/SKILL.md#2-routing) effort (`medium` for untested R1 and standard R2, `high` for security/auth/data-loss R2, `xhigh` for R3 or explicit override; `low` for scoped blocker re-review). Attach specialized leaves from the routing matrix only when needed; routine diff reviews read `worker.md` alone and target `<=4` calls (`<=2` on re-review).
 
 ### Initial review
 
 ```text
 Read <skills-root>/omo-mode/library/worker.md
-Read <skills-root>/omo-interrogate/SKILL.md
-Read <skills-root>/omo-blast-radius/SKILL.md
 
 BRIEF FOR: <reviewer target and effort>
 ROLE:      Independent reviewer (read-only)
 GOAL:      Verify <user outcome> while preserving <invariants>.
-CONTEXT:   <task diff and baseline, new files, intent, affected callers, evidence and known gaps>
-DONE WHEN: Exercise <user flow>, <relevant failure and recovery> and <preserved behavior>.
-           Check whether <test> detects the regression. Explain the dependency and impact
-           behind any additional check.
+CONTEXT:   <compact unified diff and baseline, new files, intent, affected callers, batched test output, known gaps>
+DONE WHEN: Audit diff and direct callers (<=4 tool calls). Exercise <user flow>, <relevant failure and recovery>
+           and <preserved behavior>. Identify the retained assertion for each <trigger and consumer>, including
+           success where errors can be swallowed. Explain the dependency and impact of extra checks.
 DO NOT:    Edit or fix. Report only. Skip unrelated changes and speculative issues. Do NOT spawn subagents.
 RETURN:    Number verified findings by cause. Give [Critical|Major|Minor|Nit], file:line, repro,
            expected/actual, impact, likelihood, blocking recommendation and fix criteria.
-           Separate [Intent] and unverified checks. List completed checks even when clean.
+           Separate product defects, coverage gaps, [Intent] and unverified checks.
+           Missing required tests are at least Major. List completed checks even when clean.
 ```
 
 ### Re-review
 
-Follow the [conditions for re-review](../skills/omo-mode/SKILL.md#5-safety-and-limits). Start a fresh reviewer with the relevant finding details and the changes since the last review.
+Follow the [conditions for re-review](../skills/omo-mode/SKILL.md#5-safety-and-limits). For blocker fixes, including test-only fixes, start a fresh independent reviewer (`low` effort in `<=2` calls for targeted verification of scoped fixes; `medium`/`high` if the fix introduces new `R2+`/`R3` risk). Keep each ID open until the reviewer verifies the current fix. Record evidence for any severity change.
 
 ```text
 Read <skills-root>/omo-mode/library/worker.md
-Read <skills-root>/omo-interrogate/SKILL.md
-Read <skills-root>/omo-blast-radius/SKILL.md
 
 BRIEF FOR: <fresh reviewer target and effort>
 ROLE:      Independent reviewer (read-only)
 GOAL:      Verify <accepted finding IDs> and regressions reachable from <fix>.
-CONTEXT:   <accepted findings with original repros and expected results, fix diff, invariants>
-DONE WHEN: Rerun <repros>, exercise <affected paths>, and verify <regression tests>.
-           Identify the changed dependency and potential harm behind any additional check.
+CONTEXT:   <IDs, severities, original repros, expected results, fix diff, test locations, one batched repro+test command>
+DONE WHEN: Run one batched command for <repros> and <retained regression tests> on this fix (<=2 tool calls).
+           Check regressions reachable from the fix diff only. Identify the dependency behind any extra check.
 DO NOT:    Edit or fix. Report only. Skip unrelated scope. Do NOT spawn subagents.
-RETURN:    For each ID give resolved, open or unverified with evidence. For each new regression
-           give [Critical|Major|Minor|Nit], file:line, repro, expected/actual, impact, likelihood,
-           blocking recommendation and fix criteria. Separate [Intent] and gaps.
+RETURN:    For each ID give resolved, open or unverified with commands, exits and observed results.
+           Mark missing checks unverified. For each new regression give [Critical|Major|Minor|Nit],
+           file:line, repro, expected/actual, impact, likelihood, blocking recommendation and
+           fix criteria. Separate [Intent] and gaps.
 ```
+
+Before delivery, the Director reconciles each blocker against the fresh review. Use one line per ID in the report.
+
+```text
+<ID> | <reported → final severity and reason for change> | <repro result> | <test file:line and result> | <verdict and review link>
+```
+
+For example, if a reviewer calls a missing required reload test `Major` but recommends shipping, the ID remains open. Adding the test starts re-review. Close the ID when the fresh reviewer verifies the test catches the missed failure and passes on the corrected behavior.
 
 ## 4. Visual / Asset
 
