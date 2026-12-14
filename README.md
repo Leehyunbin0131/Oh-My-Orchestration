@@ -21,7 +21,7 @@ To use the Director, start the task with **`/omo:mode`** in Claude Code or Antig
 | **Entry gate** | Questions are answered directly. A micro edit (one value in one place) gets a `file:line` snippet and is applied only on request. Everything else is classified first. |
 | **Classify** | Record risk (`R0` unchanged, `R1` local, `R2` shared, `R3` irreversible or sensitive) and uncertainty (`Known` or `Unknown`). Updating a single role's model ID and its documentation stays R1 if the effect is local and policy stays intact. |
 | **Fast path** | The Director can directly edit a Known R0 or tested R1 change that needs one file, one check and no delegation. A qualifying test fails before the change and passes afterward. |
-| **Gates** | Scout, Design and Ask open only when triggered. After verification the Director checks the actual impact again. R0 and tested R1 skip independent review even outside the fast path. Other changes require a reviewer from a different model family than the author. |
+| **Gates** | Scout, Design and Ask open only when triggered. After verification the Director checks the actual impact again. R0 and tested R1 skip initial review even outside the fast path. Other changes require a reviewer from a different model family than the author. |
 | **Playbooks** | Feature, Bug fix, Refactor and Docs & Chore share the same verification, review and completion criteria before delivery. |
 | **Executor** | Delegate only for context isolation, visual assets, or independent review. Docs and copy stay with the Director. |
 
@@ -67,16 +67,16 @@ Each `SKILL.md` registers `name: omo:<name>`, while its folder stays `omo-<name>
 | Architect / Scout | `architect` | Read-only exploration and design |
 | Builder | `builder` | Implementation, fixes and regression tests |
 | Visual | `visual` for code, native tool for raster images | Charts, diagrams and assets |
-| Reviewer | `reviewer` in a different family from the author | Read-only review at `xhigh` for R2+ or `medium` for untested R1 |
+| Reviewer | `reviewer` in a different family from the author | Read-only diff-first review (`medium` for untested R1 and standard R2, `high` for security/auth/data-loss R2, `xhigh` for R3; `low` for scoped blocker re-review) |
 
 ---
 
 ## Key Engineering Disciplines
 
 - **7-Field `BRIEF`**: Every child starts with zero parent history, so each handoff carries `BRIEF FOR`, `ROLE`, `GOAL`, `CONTEXT`, `DONE WHEN` (an exit-0 command or objective checklist, never an opinion), `DO NOT`, and `RETURN`. See [`templates/BRIEF.md`](./templates/BRIEF.md).
-- **Evidence Over Claims**: Completion is decided by `DONE WHEN` output and the Director's own check on the affected surface. Testable bugs get a failing regression test before the fix.
-- **[Initial review](./templates/BRIEF.md#initial-review)** starts with the requested flow and behavior to preserve. Reviewers check relevant failure paths and test coverage. The Director reproduces findings, asks before changing the intent of a user rule and records reasons for deferral or rejection. Critical and Major defects block delivery, including rare data loss and failed acceptance criteria.
-- **[Re-review](./templates/BRIEF.md#re-review)** requires a fresh reviewer for blocker fixes or new risks that trigger review. Check the original failures and regressions reachable from the fix. Verified minor edits alone need no re-review.
+- **Evidence Over Claims**: The Director checks `DONE WHEN` on the affected surface. Keep regression tests for testable fixes and required paths in the delivered suite. Show the intended failure and the final pass. Manual runs and temporary probes supplement automated coverage.
+- **[Initial review](./templates/BRIEF.md#initial-review)** checks the requested flow, invariants, failure paths and retained assertions. The Director reproduces findings, asks before changing the intent of a user rule and records evidence for severity changes, deferrals and rejections. Critical and Major findings block delivery, including rare data loss and failed acceptance criteria such as missing required tests.
+- **[Re-review](./templates/BRIEF.md#re-review)** requires a fresh independent reviewer for blocker fixes and new risks that trigger review. Each fixed blocker stays open until the reviewer reruns the original repro and applicable regression tests and records a verified resolution for that ID. This includes test-only fixes. Verified minor edits alone need no re-review.
 - **Evidence-Driven Fix Loop**: No fixed round cap. Each fix reruns the original repro and affected checks against an exit condition that is never relaxed. Attempts that did not help are reverted, two failures on one premise trigger a direct test of that premise, and a dead end stops with evidence and options.
 - **Circuit Breakers**: `.env*`, DB `migrations`, and CI/deploy configs need explicit approval. At most 6 unattended handoffs before checking in.
 - **Worktree Hygiene**: One writer per overlapping path on the main checkout, `isolation: "worktree"` for large independent features, and at most 2-3 concurrent builders.

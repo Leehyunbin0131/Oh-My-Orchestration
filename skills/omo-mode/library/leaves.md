@@ -1,6 +1,6 @@
 # Leaf Routing
 
-The Director reads this file when it writes a BRIEF. Pick one row by playbook or task and one column by the delegate's role, then list only the leaves the assignment needs after the worker contract, or none. Use the linked `SKILL.md` files as the canonical leaves. A skill named `omo:<name>` lives at `<skills-root>/omo-<name>/SKILL.md`. Never give a Builder [omo:how](../../omo-how/SKILL.md): exploration is read-only work for the Architect / Scout.
+The Director consults this file when an assignment needs a specialized leaf discipline. Routine handoffs whose exact criteria are already stated in `worker.md` and the 7-field `BRIEF` omit extra leaf reads to avoid redundant cold-start token overhead; attach leaves on demand when the task genuinely calls for them. Pick one row by playbook or task and one column by the delegate's role, then list only the leaves the assignment needs after the worker contract, or none. Use the linked `SKILL.md` files as the canonical leaves. A skill named `omo:<name>` lives at `<skills-root>/omo-<name>/SKILL.md`. Never give a Builder [omo:how](../../omo-how/SKILL.md): exploration is read-only work for the Architect / Scout.
 
 For a re-review, pick the row that matches the fix. Limit the BRIEF to the accepted findings, the fix diff since the last review and regressions reachable from that diff.
 
