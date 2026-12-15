@@ -1,10 +1,6 @@
 # 7-Field Handoff `BRIEF` Templates
 
-Child delegates in T3 Code start with zero parent conversation history. Replace `<skills-root>` with the absolute installed skills directory the child can read. Keep the worker contract as the first line and add an absolute path for each leaf the role and task need, or none. The examples use the Director's [leaf routing matrix](../skills/omo-mode/library/leaves.md).
-
-The current active session model acts as Director and owns user-facing documentation and copy. Resolve roles from the machine settings saved by `/omo:setup` as described in [models.md](../skills/omo-mode/models.md). Replace each target placeholder with the resolved provider, model and options before dispatch. Use a Reviewer from a different model family than the change's author (the Builder, or the Director when it edited directly), including when overriding any role. Delegate only for context isolation or independent review; the Director makes small edits directly.
-
----
+Replace `<skills-root>` with the absolute installed skills directory readable by the child. Resolve targets from [models.md](../skills/omo-mode/models.md), attach specialized leaves on demand from [leaves.md](../skills/omo-mode/library/leaves.md), and follow the routing and review rules in [SKILL.md](../skills/omo-mode/SKILL.md).
 
 ## 1. Architect / Scout (read-only)
 
@@ -22,8 +18,6 @@ DONE WHEN: Blueprint covers exact files to modify/create, function/type contract
 DO NOT:    Edit any files, run destructive commands, or spawn subagents.
 RETURN:    Concise English blueprint with file boundaries, risks, and exact DONE WHEN commands.
 ```
-
----
 
 ## 2. Code Worker / Builder
 
@@ -43,11 +37,9 @@ RETURN:    Changed files, callers, before/after behavior, invariants and gaps. M
            outcome to a test location, command, failure evidence and final result.
 ```
 
----
-
 ## 3. Independent review
 
-Use the locally selected reviewer with the [review gate](../skills/omo-mode/SKILL.md#2-routing) effort (`medium` for untested R1 and standard R2, `high` for security/auth/data-loss R2, `xhigh` for R3 or explicit override; `low` for scoped blocker re-review). Attach specialized leaves from the routing matrix only when needed; routine diff reviews read `worker.md` alone and target `<=4` calls (`<=2` on re-review).
+Set review effort by the [review gate](../skills/omo-mode/SKILL.md#2-routing); attach leaves from `leaves.md` only when specialized discipline is needed.
 
 ### Initial review
 
@@ -70,7 +62,7 @@ RETURN:    Number verified findings by cause. Give [Critical|Major|Minor|Nit], f
 
 ### Re-review
 
-Follow the [conditions for re-review](../skills/omo-mode/SKILL.md#5-safety-and-limits). For blocker fixes, including test-only fixes, start a fresh independent reviewer (`low` effort in `<=2` calls for targeted verification of scoped fixes; `medium`/`high` if the fix introduces new `R2+`/`R3` risk). Keep each ID open until the reviewer verifies the current fix. Record evidence for any severity change.
+Follow the [re-review and closure rules](../skills/omo-mode/SKILL.md#5-safety-and-limits).
 
 ```text
 Read <skills-root>/omo-mode/library/worker.md
@@ -88,13 +80,11 @@ RETURN:    For each ID give resolved, open or unverified with commands, exits an
            fix criteria. Separate [Intent] and gaps.
 ```
 
-Before delivery, the Director reconciles each blocker against the fresh review. Use one line per ID in the report.
+Director blocker reconciliation line format:
 
 ```text
 <ID> | <reported → final severity and reason for change> | <repro result> | <test file:line and result> | <verdict and review link>
 ```
-
-For example, if a reviewer calls a missing required reload test `Major` but recommends shipping, the ID remains open. Adding the test starts re-review. Close the ID when the fresh reviewer verifies the test catches the missed failure and passes on the corrected behavior.
 
 ## 4. Visual / Asset
 

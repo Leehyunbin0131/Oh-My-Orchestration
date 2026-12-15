@@ -52,7 +52,7 @@ const HEADER = [
 const NOT_A_LINE = 'not a "<role>: <value>" line (lowercase role, one space after the colon, no indent or markup)';
 const REVIEWER_ALIAS = "reviewer: cannot be inherit-parent or auto; must name a model from a different family than the author";
 const REVIEWER_OPTIONS =
-  "reviewer: takes no options; Review effort is set by Risk (xhigh for R2+, medium for R1 without a test)";
+  "reviewer: takes no options; Review effort is set by Risk (medium for untested R1/standard R2, high for high-risk R2, xhigh for R3)";
 
 // ---------------------------------------------------------------- entries
 
