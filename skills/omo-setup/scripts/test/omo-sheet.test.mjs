@@ -477,7 +477,7 @@ describe("checkSheet grammar", () => {
       assert.ok(hasProblem(check(sheetOf(`reviewer: ${alias}`), null), /reviewer: cannot be inherit-parent or auto/));
     }
     const result = check(sheetOf("reviewer: providerB/beta-main reasoningEffort=xhigh"), CATALOG);
-    assert.ok(hasProblem(result, /reviewer: takes no options/));
+    assert.ok(hasProblem(result, /reviewer: takes no options; Review effort is set by Risk \(medium for untested R1\/standard R2, high for high-risk R2, xhigh for R3\)/));
   });
 
   test("non-reviewer roles take one reasoning option on the ladder", () => {
