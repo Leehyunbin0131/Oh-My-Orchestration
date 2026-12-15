@@ -39,7 +39,7 @@ RETURN:    Changed files, callers, before/after behavior, invariants and gaps. M
 
 ## 3. Independent review
 
-Set review effort by the [review gate](../skills/omo-mode/SKILL.md#2-routing); attach leaves from `leaves.md` only when specialized discipline is needed.
+Set review effort by the [review gate](../skills/omo-mode/SKILL.md#2-routing); attach leaves from `leaves.md` only when specialized discipline is needed. Prefer generating `CONTEXT` with [`omo-pack.mjs`](../skills/omo-mode/scripts/omo-pack.mjs) (`--mode initial` or `--mode rereview`) so diff, direct callers, verification summaries, and `verify-*` evidence arrive pre-verified.
 
 ### Initial review
 
@@ -49,10 +49,8 @@ Read <skills-root>/omo-mode/library/worker.md
 BRIEF FOR: <reviewer target and effort>
 ROLE:      Independent reviewer (read-only)
 GOAL:      Verify <user outcome> while preserving <invariants>.
-CONTEXT:   <compact unified diff and baseline, new files, intent, affected callers, batched test output, known gaps>
-DONE WHEN: Audit diff and direct callers (<=4 tool calls). Exercise <user flow>, <relevant failure and recovery>
-           and <preserved behavior>. Identify the retained assertion for each <trigger and consumer>, including
-           success where errors can be swallowed. Explain the dependency and impact of extra checks.
+CONTEXT:   <OMO Review Packet from omo-pack.mjs (compact unified diff, direct callers, batched test output, verify-* paths/evidence), intent, invariants, known gaps>
+DONE WHEN: Audit diff and direct callers (<=4 tool calls; <=2 when a complete OMO Review Packet is supplied — avoid redundant sweeps/re-runs unless probing a suspicion). Focus on logic, invariants, concurrency, edge cases, <user flow>, <relevant failure and recovery> and <preserved behavior>. Identify the retained assertion for each <trigger and consumer>, including success where errors can be swallowed. Explain the dependency and impact of extra checks.
 DO NOT:    Edit or fix. Report only. Skip unrelated changes and speculative issues. Do NOT spawn subagents.
 RETURN:    Number verified findings by cause. Give [Critical|Major|Minor|Nit], file:line, repro,
            expected/actual, impact, likelihood, blocking recommendation and fix criteria.
@@ -70,7 +68,7 @@ Read <skills-root>/omo-mode/library/worker.md
 BRIEF FOR: <fresh reviewer target and effort>
 ROLE:      Independent reviewer (read-only)
 GOAL:      Verify <accepted finding IDs> and regressions reachable from <fix>.
-CONTEXT:   <IDs, severities, original repros, expected results, fix diff, test locations, one batched repro+test command>
+CONTEXT:   <IDs, severities, original repros, expected results, omo-pack.mjs --mode rereview delta packet (fix diff since review), test locations, one batched repro+test command>
 DONE WHEN: Run one batched command for <repros> and <retained regression tests> on this fix (<=2 tool calls).
            Check regressions reachable from the fix diff only. Identify the dependency behind any extra check.
 DO NOT:    Edit or fix. Report only. Skip unrelated scope. Do NOT spawn subagents.

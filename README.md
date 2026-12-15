@@ -75,10 +75,11 @@ Run `/omo:setup` (`$omo:setup` in Codex) in a T3 session with Node.js available.
 
 - **Swap models**: change the active Director session or rerun `/omo:setup` for delegates; per-thread chat overrides work without editing `SKILL.md`.
 - **User-facing language**: edit Section 6 of [`skills/omo-mode/SKILL.md`](./skills/omo-mode/SKILL.md#6-operations-language--overrides).
-- **Run repository contract and setup tests**:
+- **Deterministic preflight, review packing, and optional Claude Code hooks**: [`omo-preflight.mjs`](./skills/omo-mode/scripts/omo-preflight.mjs) and [`omo-pack.mjs`](./skills/omo-mode/scripts/omo-pack.mjs) enforce `R0`–`R3` risk/scope gates (`exit 2`), detect project checks and cross-harness `verify-*` skills, and assemble compact review packets across all harnesses. For Claude Code runtime enforcement (`PreToolUse`/`PostToolUse`), see [`examples/claude-code-hooks/README.md`](./examples/claude-code-hooks/README.md).
+- **Run repository contract, setup, and deterministic layer tests**:
 
 ```bash
-node --test test/omo-contract.test.mjs skills/omo-setup/scripts/test/omo-sheet.test.mjs
+node --test test/omo-contract.test.mjs skills/omo-setup/scripts/test/omo-sheet.test.mjs skills/omo-mode/scripts/test/*.test.mjs
 ```
 
 ## License
