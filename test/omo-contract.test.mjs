@@ -25,6 +25,7 @@ const CORE_MARKDOWN_FILES = [
   "templates/BRIEF.md",
   "examples/claude-code-subagents/reviewer-readonly.md",
   "examples/claude-code-subagents/scout-readonly.md",
+  "examples/claude-code-hooks/README.md",
   "skills/omo-mode/SKILL.md",
   "skills/omo-mode/models.md",
   "skills/omo-mode/library/worker.md",
