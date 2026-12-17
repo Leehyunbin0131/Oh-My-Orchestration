@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Optional Claude Code PostToolUse incremental check for Oh-My-Orchestration.
+// Optional Claude Code PostToolUse incremental check for hstack.
 // Self-contained pure Node.js ESM so it can be copied directly into .claude/hooks/.
 //
 // Runs a fast file-scoped syntax/lint/type check immediately after Write/Edit.
@@ -35,17 +35,23 @@ function shellQuote(arg) {
   return `'${String(arg).replace(/'/g, "'\\''")}'`;
 }
 
+// HSTACK_<name>, falling back to the pre-rename OMO_<name> so existing setups keep working.
+function readEnv(env, name) {
+  return env[`HSTACK_${name}`] ?? env[`OMO_${name}`];
+}
+
 export function selectIncrementalCheck(filePath, cwd, env = process.env) {
   const abs = isAbsolute(filePath) ? resolve(filePath) : resolve(cwd, filePath);
   if (!existsSync(abs) || !statSync(abs).isFile()) return null;
 
-  if (env.OMO_POST_EDIT_CMD && env.OMO_POST_EDIT_CMD.trim()) {
+  const customCmd = readEnv(env, "POST_EDIT_CMD");
+  if (customCmd && customCmd.trim()) {
     return {
       kind: "custom",
       cwd: resolve(cwd),
       file: abs,
       shell: true,
-      cmd: env.OMO_POST_EDIT_CMD.replace(/\{file\}/g, shellQuote(abs)),
+      cmd: customCmd.replace(/\{file\}/g, shellQuote(abs)),
     };
   }
 

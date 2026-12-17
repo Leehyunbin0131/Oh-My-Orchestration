@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Claude Code PreToolUse hard guardrail for Oh-My-Orchestration (0 LLM tokens).
+// Claude Code PreToolUse hard guardrail for hstack (0 LLM tokens).
 // Self-contained pure Node.js ESM so it can be copied directly into .claude/hooks/.
 //
 // Enforces:
 //   1. R3 Sensitive-File Lock: blocks edits/mutating commands targeting .env*,
 //      DB migrations (*.sql, migrations/), CI workflows, Dockerfile/terraform/deploy,
-//      and private keys unless OMO_APPROVE_R3=1.
+//      and private keys unless HSTACK_APPROVE_R3=1.
 //   2. Read-Only Role Lock: blocks write tools and mutating Bash commands when
-//      OMO_ROLE is reviewer/scout/architect/readonly (or OMO_READONLY=1).
+//      HSTACK_ROLE is reviewer/scout/architect/readonly (or HSTACK_READONLY=1).
 //   3. Large File Full-Read Guard: blocks unbounded Read on files >400 lines
-//      (override via OMO_MAX_UNBOUNDED_READ_LINES) so agents use Grep + offset/limit.
+//      (override via HSTACK_MAX_UNBOUNDED_READ_LINES) so agents use Grep + offset/limit.
 //
 // Exit codes:
 //   0: allow tool call
@@ -150,14 +150,19 @@ function extractBashCandidateTokens(cmd) {
   return tokens;
 }
 
+// HSTACK_<name>, falling back to the pre-rename OMO_<name> so existing setups keep working.
+function readEnv(env, name) {
+  return env[`HSTACK_${name}`] ?? env[`OMO_${name}`];
+}
+
 function isReadonlySession(env) {
-  if (String(env.OMO_READONLY ?? "").trim() === "1") return true;
-  const role = String(env.OMO_ROLE ?? "").trim().toLowerCase();
+  if (String(readEnv(env, "READONLY") ?? "").trim() === "1") return true;
+  const role = String(readEnv(env, "ROLE") ?? "").trim().toLowerCase();
   return READONLY_ROLES.has(role);
 }
 
 function isR3Approved(env) {
-  return String(env.OMO_APPROVE_R3 ?? "").trim() === "1";
+  return String(readEnv(env, "APPROVE_R3") ?? "").trim() === "1";
 }
 
 function countFileLines(absPath) {
@@ -190,7 +195,7 @@ export function evaluatePreToolUse(payload, env = process.env) {
         allow: false,
         exitCode: 2,
         rule: "READONLY_LOCK",
-        message: `BLOCKED [READONLY]: write tool "${toolName}" is forbidden in read-only role (${env.OMO_ROLE || "OMO_READONLY=1"}). Report findings only.`,
+        message: `BLOCKED [READONLY]: write tool "${toolName}" is forbidden in read-only role (${readEnv(env, "ROLE") || "HSTACK_READONLY=1"}). Report findings only.`,
       };
     }
     if (toolName === "Bash") {
@@ -200,7 +205,7 @@ export function evaluatePreToolUse(payload, env = process.env) {
           allow: false,
           exitCode: 2,
           rule: "READONLY_LOCK",
-          message: `BLOCKED [READONLY]: mutating Bash command is forbidden in read-only role (${env.OMO_ROLE || "OMO_READONLY=1"}).`,
+          message: `BLOCKED [READONLY]: mutating Bash command is forbidden in read-only role (${readEnv(env, "ROLE") || "HSTACK_READONLY=1"}).`,
         };
       }
     }
@@ -218,7 +223,7 @@ export function evaluatePreToolUse(payload, env = process.env) {
           rule: "R3_LOCK",
           message:
             `BLOCKED [R3]: editing sensitive file "${hit.path}" (${hit.reason}) requires explicit user approval. ` +
-            `Ask the user first; only after approval re-run with OMO_APPROVE_R3=1.`,
+            `Ask the user first; only after approval re-run with HSTACK_APPROVE_R3=1.`,
         };
       }
     }
@@ -233,7 +238,7 @@ export function evaluatePreToolUse(payload, env = process.env) {
         exitCode: 2,
         rule: "R3_LOCK",
         message:
-          "BLOCKED [R3]: destructive git operation (force-push / reset --hard / history rewrite) requires explicit user approval (OMO_APPROVE_R3=1).",
+          "BLOCKED [R3]: destructive git operation (force-push / reset --hard / history rewrite) requires explicit user approval (HSTACK_APPROVE_R3=1).",
       };
     }
     if (isMutatingBashCommand(cmd)) {
@@ -255,7 +260,7 @@ export function evaluatePreToolUse(payload, env = process.env) {
 
   // 4. Large-file full-read guard (>400 lines without offset/limit)
   if (toolName === "Read") {
-    const maxLinesRaw = Number(env.OMO_MAX_UNBOUNDED_READ_LINES ?? "400");
+    const maxLinesRaw = Number(readEnv(env, "MAX_UNBOUNDED_READ_LINES") ?? "400");
     const maxLines = Number.isFinite(maxLinesRaw) && maxLinesRaw > 0 ? maxLinesRaw : 400;
     const hasOffset = toolInput.offset !== undefined && toolInput.offset !== null;
     const hasLimit = toolInput.limit !== undefined && toolInput.limit !== null;
