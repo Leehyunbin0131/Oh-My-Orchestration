@@ -31,7 +31,7 @@ import {
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const ROLES = ["architect", "builder", "visual", "reviewer"];
+export const ROLES = ["architect", "builder", "reviewer"];
 export const BUDGETS = { large: 0, medium: 1, small: 2 };
 export const LADDER = ["low", "medium", "high", "xhigh"];
 export const REASONING_OPTION_IDS = ["effort", "reasoningEffort", "thought_level", "thinking"];
@@ -202,7 +202,7 @@ function validateLines(lines, prefix, allowChoice = false) {
       continue;
     }
     if (!ROLES.includes(key)) {
-      add(line, `"${key}" is not an hstack role (expected architect, builder, visual, or reviewer)`);
+      add(line, `"${key}" is not an hstack role (expected architect, builder, or reviewer)`);
       continue;
     }
     if (seen.has(key)) {

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Set up hstack models
 
-Save all four delegate choices outside the repository at `read-sheet.sh --path`. Never write local choices into the installation or project.
+Save all three delegate choices outside the repository at `read-sheet.sh --path`. Never write local choices into the installation or project.
 
 Set these shell variables in each shell and double-quote every expansion:
 
@@ -28,7 +28,7 @@ Keep the snapshot and exit code for step 5. For any saved or requested model mis
 
 ### 3. Choose roles and budget
 
-Show current choices and ask for any missing roles (including omissions in older partial sheets), letting the user keep or change selections. Present runnable providers and model IDs grouped by role; `architect`, `builder`, and code `visual` also accept `inherit-parent` or `auto` (raster images use the native tool). If no compatible cross-family reviewer supporting `medium` and `xhigh` exists, explain what is missing and stop without saving.
+Show current choices and ask for any missing roles (including omissions in older partial sheets), letting the user keep or change selections. Present runnable providers and model IDs grouped by role; `architect` and `builder` also accept `inherit-parent` or `auto`. If no compatible cross-family reviewer supporting `medium` and `xhigh` exists, explain what is missing and stop without saving.
 
 Ask for a budget (`large`, `medium`, or `small`; show the previous budget if present). Write the selected roles to `"$tmp/choices.md"`, one `role: providerInstanceId/modelId` or `role: alias` per line, set `budget`, and draft:
 
@@ -36,7 +36,7 @@ Ask for a budget (`large`, `medium`, or `small`; show the previous budget if pre
 node "$skills_root/hstack-setup/scripts/hstack-sheet.mjs" draft --budget "$budget" --catalog "$tmp/catalog.json" --current "$tmp/choices.md" > "$tmp/candidate.md"
 ```
 
-Show all four effective roles, options, and diagnostics from stderr, and resolve every `choose:`. Re-draft after target or budget changes. Preserve manual effort choices when keeping the same budget and target unless the user requests a reset; apply confirmed effort edits to `"$tmp/candidate.md"` before validation.
+Show all three effective roles, options, and diagnostics from stderr, and resolve every `choose:`. Re-draft after target or budget changes. Preserve manual effort choices when keeping the same budget and target unless the user requests a reset; apply confirmed effort edits to `"$tmp/candidate.md"` before validation.
 
 ### 4. Validate and confirm
 

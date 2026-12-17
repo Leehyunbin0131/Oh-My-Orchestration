@@ -130,7 +130,7 @@ describe("loadLocalSheet", () => {
       const sheetFile = join(sheetDir, "models.md");
       writeFileSync(
         sheetFile,
-        "# hstack-sheet: 1\n# budget: medium\narchitect: prov/arch effort=high\nbuilder: inherit-parent\nreviewer: other/rev\n",
+        "# hstack-sheet: 1\n# budget: medium\narchitect: prov/arch effort=high\nbuilder: inherit-parent\nvisual: legacy/vis effort=low\nreviewer: other/rev\n",
       );
 
       const loaded = loadLocalSheet({ env: { XDG_CONFIG_HOME: xdg, HOME: dir } });
@@ -140,6 +140,7 @@ describe("loadLocalSheet", () => {
       assert.equal(loaded.roles.architect, "prov/arch effort=high");
       assert.equal(loaded.roles.builder, "inherit-parent");
       assert.equal(loaded.roles.reviewer, "other/rev");
+      assert.equal("visual" in loaded.roles, false);
 
       // UTF-16LE BOM support
       const u16Path = join(dir, "u16.md");

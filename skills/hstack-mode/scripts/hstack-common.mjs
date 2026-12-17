@@ -20,7 +20,7 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 
 
 export const nativeRealpathSync = realpathSync.native ?? realpathSync;
 
-export const ROLES = ["architect", "builder", "visual", "reviewer"];
+export const ROLES = ["architect", "builder", "reviewer"];
 export const HARNESS_SKILL_DIRS = [
   ".claude/skills",
   ".agents/skills",

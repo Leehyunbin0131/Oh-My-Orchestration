@@ -186,6 +186,21 @@ describe("contract checks fail on real violations", () => {
       "```",
     ].join("\n");
     assert.ok(checkBriefTemplates(badReviewer, SKILLS_DIR).some((p) => p.includes("forbid editing or fixing")));
+
+    const badVisual = [
+      "```text",
+      "Read <skills-root>/hstack-mode/library/worker.md",
+      "",
+      "BRIEF FOR: target",
+      "ROLE: visual / asset",
+      "GOAL: x",
+      "CONTEXT: y",
+      "DONE WHEN: z",
+      "DO NOT: Do NOT spawn subagents.",
+      "RETURN: summary",
+      "```",
+    ].join("\n");
+    assert.ok(checkBriefTemplates(badVisual, SKILLS_DIR).some((p) => p.includes("visual is not a delegated role")));
   });
 
   test("checkReadonlySubagent flags Write/Edit tools and Bash on scout", () => {

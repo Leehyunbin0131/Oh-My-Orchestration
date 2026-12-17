@@ -6,14 +6,12 @@ For a re-review, pick the row that matches the fix. Limit the BRIEF to the accep
 
 | Task | Architect / Scout | Builder | Reviewer |
 | --- | --- | --- | --- |
-| Feature | [hstack:architect](../../hstack-architect/SKILL.md), [hstack:how](../../hstack-how/SKILL.md) | `principle-prove-it-works` by default; add [hstack:tdd](../../hstack-tdd/SKILL.md) or `principle-model-the-domain` with `principle-test-behavior-not-implementation` for logic, state, or testable behavior; add `principle-experience-first` for UI, theme, static-page, or UX work | [hstack:interrogate](../../hstack-interrogate/SKILL.md), [hstack:blast-radius](../../hstack-blast-radius/SKILL.md) |
+| Feature | [hstack:architect](../../hstack-architect/SKILL.md), [hstack:how](../../hstack-how/SKILL.md) | `principle-prove-it-works` by default; add [hstack:tdd](../../hstack-tdd/SKILL.md) or `principle-model-the-domain` with `principle-test-behavior-not-implementation` for logic, state, or testable behavior; add `principle-experience-first` for UI, visual assets, theme, static-page, or UX work | [hstack:interrogate](../../hstack-interrogate/SKILL.md), [hstack:blast-radius](../../hstack-blast-radius/SKILL.md) |
 | Bug Fix | [hstack:why](../../hstack-why/SKILL.md), [hstack:blast-radius](../../hstack-blast-radius/SKILL.md) | [hstack:tdd](../../hstack-tdd/SKILL.md), plus [hstack:fix-ci](../../hstack-fix-ci/SKILL.md) for CI | [hstack:interrogate](../../hstack-interrogate/SKILL.md), [hstack:blast-radius](../../hstack-blast-radius/SKILL.md) |
 | Refactor | [hstack:architect](../../hstack-architect/SKILL.md), [hstack:blast-radius](../../hstack-blast-radius/SKILL.md) | [hstack:deslop](../../hstack-deslop/SKILL.md) | [hstack:interrogate](../../hstack-interrogate/SKILL.md), [hstack:blast-radius](../../hstack-blast-radius/SKILL.md) |
 | Docs & Chore | [hstack:blast-radius](../../hstack-blast-radius/SKILL.md) for references to the changed names, `principle-guard-the-context-window` | `principle-subtract-before-you-add`, `principle-prove-it-works` | [hstack:blast-radius](../../hstack-blast-radius/SKILL.md), `principle-prove-it-works` |
 | Perf / Control / Eval | [hstack:how](../../hstack-how/SKILL.md), `principle-explain-the-number` | `principle-prove-it-works` plus [hstack:benchmark-checklist](../../hstack-benchmark-checklist/SKILL.md) for perf, [hstack:create-verification-skill](../../hstack-create-verification-skill/SKILL.md) for control, [hstack:no-prose](../../hstack-no-prose/SKILL.md) for prose ablation, or `principle-explain-the-number` for other evals | [hstack:interrogate](../../hstack-interrogate/SKILL.md), `principle-explain-the-number` |
 | Investigation | [hstack:how](../../hstack-how/SKILL.md), [hstack:why](../../hstack-why/SKILL.md) or [hstack:recall](../../hstack-recall/SKILL.md) for session history | [hstack:blast-radius](../../hstack-blast-radius/SKILL.md) for an authorized probe | [hstack:interrogate](../../hstack-interrogate/SKILL.md), [hstack:blast-radius](../../hstack-blast-radius/SKILL.md) |
-
-For Visual work, use `principle-experience-first` and `principle-prove-it-works`.
 
 ## Principle Index
 

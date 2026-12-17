@@ -14,8 +14,7 @@ The Director stays on the current session. Run `/hstack:setup` (`$hstack:setup` 
 ```hstack-sheet
 architect: choose effort=xhigh
 builder: choose effort=medium
-visual: choose effort=medium
 reviewer: choose
 ```
 
-Inherited roles use session settings. For token-efficient pairing, prefer default-effort (`medium`) implementation paired with a low-cold-start cross-family reviewer supporting `medium` and `xhigh`, escalating implementation effort to `high` only for `R3`. Review effort is set at dispatch by the [review gate](SKILL.md#2-routing); raster visuals use the native image tool outside T3 model selection.
+Inherited roles use session settings. For token-efficient pairing, prefer default-effort (`medium`) implementation paired with a low-cold-start cross-family reviewer supporting `medium` and `xhigh`, escalating implementation effort to `high` only for `R3`. Review effort is set at dispatch by the [review gate](SKILL.md#2-routing); visual assets stay with the Director (using the host native image tool for raster art outside T3 model selection).
