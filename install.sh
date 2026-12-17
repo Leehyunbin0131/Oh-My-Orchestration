@@ -7,13 +7,15 @@ usage() {
   cat <<'EOF'
 Usage: ./install.sh [OPTIONS]
 
-Install Oh-My-Orchestration skills into ~/.claude/skills/, ~/.codex/skills/,
+Install hstack skills into ~/.claude/skills/, ~/.codex/skills/,
 and each detected T3 Code Antigravity profile's config/skills/ directory.
 Set T3CODE_HOME for a custom T3 Code home (default: ~/.t3).
 Set GEMINI_SKILLS_DIR to install into a single directory.
+Earlier omo-* and my-orchestration installs are moved to hstack-legacy.*
+next to the skills directory.
 
 Options:
-  (default)       Install omo:mode, its library, and all on-demand OMO skills
+  (default)       Install hstack:mode, its library, and all on-demand hstack skills
   -h, --help      Show this help message
 EOF
 }
@@ -60,17 +62,40 @@ install_skill() {
   echo "Installed $name skill to $dest"
 }
 
-archive_legacy_director() {
+# Print the folders this project installed under earlier names. Anything that
+# does not match a bundled skill by folder and registered name is left alone.
+legacy_skills() {
   local skills_root="$1"
   local legacy="$skills_root/my-orchestration"
-  local backup_dir
+  local skill_dir slug
 
   if [[ -f "$legacy/SKILL.md" && -f "$legacy/library/worker.md" ]] &&
     grep -Fqx -- '# Hub-and-Spoke Director with Lazy Leaves' "$legacy/SKILL.md"; then
-    backup_dir=$(mktemp -d "$skills_root/../omo-legacy.XXXXXXXX")
-    mv -- "$legacy" "$backup_dir/"
-    echo "Archived the previous OMO Director to $backup_dir/my-orchestration"
+    printf '%s\n' my-orchestration
   fi
+
+  for skill_dir in "$SCRIPT_DIR"/skills/hstack-*/; do
+    slug="${skill_dir%/}"
+    slug="${slug##*/hstack-}"
+    legacy="$skills_root/omo-$slug"
+    if [[ -f "$legacy/SKILL.md" ]] && tr -d '\r' < "$legacy/SKILL.md" | grep -x -- "name: omo[:-]$slug" > /dev/null; then
+      printf '%s\n' "omo-$slug"
+    fi
+  done
+}
+
+# Move earlier installs outside the skills directory so their commands disappear.
+archive_legacy_skills() {
+  local skills_root="$1"
+  local names name backup_dir
+
+  names="$(legacy_skills "$skills_root")"
+  [[ -n "$names" ]] || return 0
+  backup_dir="$(mktemp -d "$skills_root/../hstack-legacy.XXXXXXXX")"
+  while IFS= read -r name; do
+    mv -- "$skills_root/$name" "$backup_dir/"
+    echo "Archived the previous $name skill to $backup_dir/$name"
+  done <<< "$names"
 }
 
 if [[ -n "${GEMINI_SKILLS_DIR:-}" ]]; then
@@ -94,11 +119,11 @@ for skills_root in "${skills_roots[@]}"; do
     mkdir -p -- "$link_target"
   fi
 
-  for skill_dir in "$SCRIPT_DIR"/skills/omo-*/; do
+  for skill_dir in "$SCRIPT_DIR"/skills/hstack-*/; do
     skill_dir="${skill_dir%/}"
     install_skill "$skills_root" "${skill_dir##*/}"
   done
-  archive_legacy_director "$skills_root"
+  archive_legacy_skills "$skills_root"
 done
 
-echo 'Run /omo:setup (Codex: $omo:setup) in T3 to choose or update local delegate models.'
+echo 'Run /hstack:setup (Codex: $hstack:setup) in T3 to choose or update local delegate models.'

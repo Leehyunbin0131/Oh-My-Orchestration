@@ -9,7 +9,7 @@
   <text x="24" y="103.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">기존 오케스트레이션</text>
   <rect x="188" y="88" width="362.7" height="22" rx="5" fill="#E11D48"/>
   <text x="560.7" y="103.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#0F172A">23.40M</text>
-  <text x="24" y="137.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#047857">OMO</text>
+  <text x="24" y="137.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#047857">hstack</text>
   <rect x="188" y="122" width="59.3" height="22" rx="5" fill="#059669"/>
   <text x="257.3" y="137.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#0F172A">3.83M</text>
 </svg>

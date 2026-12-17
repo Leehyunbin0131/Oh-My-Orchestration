@@ -32,12 +32,12 @@ const DATA = [
     ko: "기존 오케스트레이션",
   },
   {
-    id: "omo",
+    id: "hstack",
     tokens: 3_826_080,
     valueLabel: "3.83M",
     color: "#059669",
-    en: "OMO",
-    ko: "OMO",
+    en: "hstack",
+    ko: "hstack",
   },
 ];
 
@@ -78,9 +78,9 @@ function renderSvg(lang) {
     const y = rowStartY + i * rowStep;
     const barW = Math.max(4, Math.round(((d.tokens / maxVal) * plotW) * 10) / 10);
     const valX = Math.round((plotX + barW + 10) * 10) / 10;
-    const isOmo = d.id === "omo";
-    const nameWeight = isOmo ? "700" : "600";
-    const nameColor = isOmo ? "#047857" : "#0F172A";
+    const isHstack = d.id === "hstack";
+    const nameWeight = isHstack ? "700" : "600";
+    const nameColor = isHstack ? "#047857" : "#0F172A";
 
     return [
       `  <text x="${padX}" y="${y + 15.5}" font-family="${fontSans}" font-size="13" font-weight="${nameWeight}" fill="${nameColor}">${esc(d[lang])}</text>`,
