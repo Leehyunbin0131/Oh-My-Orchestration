@@ -21,7 +21,7 @@ No hardcoded models. No external runtime dependencies. Everything activates only
 ## Install
 
 ```bash
-git clone https://github.com/Leehyunbin0131/Oh-My-Orchestration.git hstack
+git clone https://github.com/Leehyunbin0131/hstack.git
 cd hstack
 ./install.sh
 ```

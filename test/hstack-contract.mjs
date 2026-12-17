@@ -221,11 +221,10 @@ export function checkLeavesMatrix(leavesText, skillsDir) {
 // an escape such as \b or \n before the name is a boundary too.
 const LEGACY_BRAND_RE = /(?:(?<![A-Za-z0-9])|(?<=\\[a-z]))omo(?![A-Za-z0-9])|oh-my-orchestration/i;
 
-// Lines that name the old brand on purpose: upgrade paths, their tests, and the
-// GitHub URL until the repository itself is renamed. Nothing else may.
+// Lines that name the old brand on purpose: upgrade paths and their tests. Nothing else may.
 export const LEGACY_BRAND_ALLOWLIST = {
-  "README.md": [/git clone https:\/\/github\.com\/Leehyunbin0131\/Oh-My-Orchestration\.git hstack/, /hstack-legacy\.\*/],
-  "README.ko.md": [/git clone https:\/\/github\.com\/Leehyunbin0131\/Oh-My-Orchestration\.git hstack/, /hstack-legacy\.\*/],
+  "README.md": [/hstack-legacy\.\*/],
+  "README.ko.md": [/hstack-legacy\.\*/],
   "install.sh": [/^Earlier omo-\* and my-orchestration installs/, /legacy="\$skills_root\/omo-\$slug"/, /name: omo\[:-\]\$slug/, /"omo-\$slug"$/],
   "examples/claude-code-hooks/README.md": [/`OMO_\*`.*`HSTACK_\*`/],
   "examples/claude-code-hooks/pre-edit-guard.mjs": [/OMO_<name>/, /OMO_\$\{name\}/],

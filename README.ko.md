@@ -21,7 +21,7 @@ AI로 코딩할 때 진짜 어려운 건 코드를 짜게 만드는 게 아니�
 ## 설치
 
 ```bash
-git clone https://github.com/Leehyunbin0131/Oh-My-Orchestration.git hstack
+git clone https://github.com/Leehyunbin0131/hstack.git
 cd hstack
 ./install.sh
 ```
