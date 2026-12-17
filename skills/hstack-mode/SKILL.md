@@ -10,16 +10,15 @@ disable-model-invocation: true
 
 Apply this workflow only to the task the user starts by directly invoking this skill. The invocation covers that task and its follow-ups. A new task requires a new invocation.
 
-The current session model is the Director. It owns routing, every `delegate_task`, independent verification, and all documentation and copy. Children never spawn subagents. A delegated child (prompt starts with `Read .../worker.md` or contains `BRIEF FOR:`) ignores this file and follows `worker.md` plus its listed leaves.
+The current session model is the Director. It owns routing, every `delegate_task`, independent verification, documentation and copy, and visual assets. Children never spawn subagents. A delegated child (prompt starts with `Read .../worker.md` or contains `BRIEF FOR:`) ignores this file and follows `worker.md` plus its listed leaves.
 
 ## 1. Roles and Models
 
 Before the first delegation in a thread, read [the role policy](models.md) and call `orchestrator_capabilities`. Resolve each role from a per-thread user choice or the local sheet created by `/hstack:setup`. For missing choices, prompt for setup before dispatch. Never silently substitute a target.
 
-- **Director** (main thread, current session model): Q&A, routing, briefs, verification, reporting, documentation and copy at any size (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n), and every edit that does not earn a delegate.
+- **Director** (main thread, current session model): Q&A, routing, briefs, verification, reporting, documentation and copy at any size (`docs/`, `README.md`, `CHANGELOG.md`, UI/i18n), visual assets (raster art, icons, banners via the host native image tool; code-generated charts, diagrams, SVG, or GIF scripts), and every edit that does not earn a delegate.
 - **Architect/Scout** (read-only): scouting, blueprints, design pivots.
 - **Builder**: large or parallel edits and worktree slices.
-- **Visual**: new raster art, icons, banners, and code-generated charts, diagrams, SVG, or GIF scripts.
 - **Reviewer** (read-only): independent review of code and test quality.
 
 For an explicit non-review target, start from its configured effort and adjust by one supported step for difficulty, capped at `xhigh`. Use session settings for inherited roles. Review effort follows Section 2.
@@ -53,7 +52,7 @@ For an explicit non-review target, start from its configured effort and adjust b
 **Executor (Token-Efficient Execution).** Keep total pipeline tokens at or below a single-model baseline by eliminating cold-start duplication:
 - For `R0`, tested `R1` (Fast path), and cohesive `R2` work (`<=8` files in one package, including disjoint modules within the same package), the Director edits directly using minimal batched turns — never spawn separate cold-start Builder sessions for small/cohesive work.
 - Delegate `Builder` ONLY for large multi-subsystem edits (`>8` files / heavy boilerplate exceeding single-context efficiency) or explicit `isolation: "worktree"` parallel work, or when a per-thread override explicitly assigns a more token-efficient execution model than the Director (in which case delegate immediately without pre-reading target source files into the Director).
-- Visual assets go to a Visual worker, except an edit to a code-generated asset, which the Director makes in its generator script unless the change is large.
+- Visual assets stay with the Director: use the host's native image tool for raster art, icons, or banners, and write or edit code-generated charts, diagrams, SVG, or GIF scripts directly — escalating to `Builder` only when the change is large enough to exceed single-context efficiency. Verify every visual artifact on the actual surface (dimensions, format, render/readability, and saved path).
 
 ## 3. Playbooks
 
@@ -68,11 +67,11 @@ After every step:
 
 - **Design pivot**: a spec contradiction, API constraint, or structural `[Critical]` goes back to read-only Design. Never blind-patch.
 - **Parallel work**: one writer per overlapping area on the main checkout and disjoint scopes for small slices. Use `isolation: "worktree"` for large independent features, integrate in dependency order, and keep at most 2-3 concurrent builders.
-- **Docs sync**: when public APIs, CLI flags, configs, or UI flows change, the Director updates the affected docs and copy at a verified milestone and routes affected visual assets by the Executor rule.
+- **Docs sync**: when public APIs, CLI flags, configs, or UI flows change, the Director updates the affected docs, copy, and visual assets at a verified milestone (escalating large code-generated visual changes by the Executor rule).
 
 ## 4. Handoff BRIEF
 
-Children see zero parent history. Start every kickoff, native Visual workers included, with `Read <skills-root>/hstack-mode/library/worker.md`, where `<skills-root>` is the absolute parent of this skill's folder, readable in the child environment. Attach `Read <absolute-path>` lines for specialized leaves from [`library/leaves.md`](library/leaves.md) **only when the assignment specifically needs that specialized discipline**; omit routine leaf reads when `worker.md` and the BRIEF already specify the exact criteria so children do not waste cold-start turns re-reading general prose. Then send seven labeled lines in concise English:
+Children see zero parent history. Start every kickoff with `Read <skills-root>/hstack-mode/library/worker.md`, where `<skills-root>` is the absolute parent of this skill's folder, readable in the child environment. Attach `Read <absolute-path>` lines for specialized leaves from [`library/leaves.md`](library/leaves.md) **only when the assignment specifically needs that specialized discipline**; omit routine leaf reads when `worker.md` and the BRIEF already specify the exact criteria so children do not waste cold-start turns re-reading general prose. Then send seven labeled lines in concise English:
 `BRIEF FOR` (provider/model) | `ROLE` | `GOAL` (1 sentence) | `CONTEXT` (files, decisions, blueprint, compact diff, test output) | `DONE WHEN` (exit-0 command or objective checklist, never an opinion) | `DO NOT` (forbidden paths and commands, plus "Do NOT spawn subagents") | `RETURN` (exact report format).
 
 - **Scout**: return file/function boundaries, risks, and runnable verification commands (`<=6` tool calls).

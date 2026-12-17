@@ -83,19 +83,3 @@ Director blocker reconciliation line format:
 ```text
 <ID> | <reported → final severity and reason for change> | <repro result> | <test file:line and result> | <verdict and review link>
 ```
-
-## 4. Visual / Asset
-
-```text
-Read <skills-root>/hstack-mode/library/worker.md
-Read <skills-root>/hstack-mode/library/principles/principle-experience-first.md
-Read <skills-root>/hstack-mode/library/principles/principle-prove-it-works.md
-
-BRIEF FOR: <native image tool or configured visual target and effort>
-ROLE:      visual / asset
-GOAL:      <one-sentence visual outcome>
-CONTEXT:   <audience, reference assets, format, dimensions, and destination>
-DONE WHEN: <objective checks for dimensions, format, required content, and saved artifact>
-DO NOT:    Write outside <allowed paths> or spawn subagents.
-RETURN:    English summary with artifact paths, verification output, and any uncertainties.
-```

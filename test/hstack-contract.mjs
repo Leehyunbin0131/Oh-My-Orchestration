@@ -323,6 +323,9 @@ export function checkBriefTemplates(briefText, skillsDir) {
     if (role.includes("reviewer") && !/edit or fix/i.test(doNot)) {
       problems.push(`${label}: reviewer template DO NOT must forbid editing or fixing`);
     }
+    if (/\bvisual\b/i.test(role)) {
+      problems.push(`${label}: visual is not a delegated role; visual assets belong to the Director`);
+    }
   }
   return problems;
 }

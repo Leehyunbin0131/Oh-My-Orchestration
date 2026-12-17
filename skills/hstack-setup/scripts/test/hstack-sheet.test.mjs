@@ -124,7 +124,6 @@ const DEFAULTS_MD = [
   "```hstack-sheet",
   "architect: providerA/alpha-main effort=xhigh",
   "builder: providerA/alpha-main effort=medium",
-  "visual: providerB/beta-lite reasoningEffort=medium",
   "reviewer: providerB/beta-main",
   "```",
   "",
@@ -153,7 +152,7 @@ const file = (name, content) => {
 
 describe("constants", () => {
   test("roles, budgets, ladder, and reasoning option IDs", () => {
-    assert.deepEqual(ROLES, ["architect", "builder", "visual", "reviewer"]);
+    assert.deepEqual(ROLES, ["architect", "builder", "reviewer"]);
     assert.deepEqual(BUDGETS, { large: 0, medium: 1, small: 2 });
     assert.deepEqual(LADDER, ["low", "medium", "high", "xhigh"]);
     assert.deepEqual(REASONING_OPTION_IDS, ["effort", "reasoningEffort", "thought_level", "thinking"]);
@@ -280,7 +279,6 @@ describe("readDefaults", () => {
     assert.deepEqual(shipped().lines.map(({ key, value }) => [key, value]), [
       ["architect", "choose effort=xhigh"],
       ["builder", "choose effort=medium"],
-      ["visual", "choose effort=medium"],
       ["reviewer", "choose"],
     ]);
   });
@@ -288,9 +286,8 @@ describe("readDefaults", () => {
 
 const shipped = () => readDefaults(readFileSync(MODELS_MD, "utf8"));
 const choices = [
-  "architect: providerA/alpha-main",
+  "architect: providerC/gamma-main",
   "builder: providerA/alpha-lite",
-  "visual: providerB/beta-lite",
   "reviewer: providerB/beta-main",
 ];
 
@@ -301,16 +298,29 @@ describe("machine-local role selection", () => {
   test("first run neither guesses a model nor accepts an empty sheet", () => {
     const { text, notes } = draft("large");
     assert.deepEqual(roleLines(text), []);
-    assert.equal(notes.filter(n => n.startsWith("choose:")).length, 4);
-    assert.equal(validate(text).problems.length, 4);
+    assert.equal(notes.filter(n => n.startsWith("choose:")).length, 3);
+    assert.equal(validate(text).problems.length, 3);
     assert.ok(validate("reviewer: choose").problems.length);
   });
 
   test("a legacy partial sheet keeps its selection and requests missing roles", () => {
-    const { text, notes } = draft("medium", choices[3]);
-    assert.deepEqual(roleLines(text), [choices[3]]);
-    assert.equal(notes.filter(n => n.startsWith("choose:")).length, 3);
-    assert.equal(validate(text).problems.length, 3);
+    const { text, notes } = draft("medium", choices[2]);
+    assert.deepEqual(roleLines(text), [choices[2]]);
+    assert.equal(notes.filter(n => n.startsWith("choose:")).length, 2);
+    assert.equal(validate(text).problems.length, 2);
+  });
+
+  test("a legacy sheet with a retired visual line drops visual on draft and rejects it on check", () => {
+    const legacy = sheetOf(...choices, "visual: providerB/beta-lite reasoningEffort=low");
+    assert.ok(hasProblem(validate(legacy.lines.map((l) => l.raw).join("\n")), /"visual" is not an hstack role \(expected architect, builder, or reviewer\)/));
+    const { text, notes } = draft("medium", legacy);
+    assert.ok(notes.some((n) => /dropped line .* "visual" is not an hstack role/.test(n)));
+    assert.deepEqual(roleLines(text), [
+      choices[0] + " thought_level=high",
+      choices[1] + " effort=low",
+      choices[2],
+    ]);
+    assert.deepEqual(validate(text), { problems: [], warnings: [] });
   });
 
   for (const [budget, architect, other] of [
@@ -321,10 +331,9 @@ describe("machine-local role selection", () => {
     test(budget + " persists every selected role, honors provider option names and is repeatable", () => {
       const { text, notes } = draft(budget, sheetOf(...choices));
       assert.deepEqual(roleLines(text), [
-        choices[0] + " effort=" + architect,
+        choices[0] + " thought_level=" + architect,
         choices[1] + " effort=" + other,
-        choices[2] + " reasoningEffort=" + other,
-        choices[3],
+        choices[2],
       ]);
       assert.ok(!notes.some(n => n.startsWith("choose:")));
       assert.deepEqual(validate(text), { problems: [], warnings: [] });
@@ -333,16 +342,35 @@ describe("machine-local role selection", () => {
   }
 
   test("an explicit inheritance choice is retained, a reviewer always needs a target", () => {
-    const { text } = draft("large", sheetOf("architect: auto", "builder: inherit-parent", "visual: auto", choices[3]));
+    const { text } = draft("large", sheetOf("architect: auto", "builder: inherit-parent", choices[2]));
     assert.deepEqual(validate(text).problems, []);
-    assert.ok(hasProblem(validate(text.replace(choices[3], "reviewer: auto")), /reviewer: cannot/));
-    assert.ok(hasProblem(validate(text.replace(choices[3], "reviewer: providerA/alpha-main")), /share model family/));
+    assert.ok(hasProblem(validate(text.replace(choices[2], "reviewer: auto")), /reviewer: cannot/));
+    assert.ok(hasProblem(validate(text.replace(choices[2], "reviewer: providerA/alpha-main")), /share model family/));
   });
 
   test("an unavailable saved choice must be replaced explicitly", () => {
-    const { text, notes } = draft("large", sheetOf(...choices.slice(0, 3), "reviewer: providerC/gamma-gone"));
+    const { text, notes } = draft("large", sheetOf(...choices.slice(0, 2), "reviewer: providerC/gamma-gone"));
     assert.ok(notes.some(n => n.startsWith("choose:") && n.includes("gamma-gone")));
     assert.ok(hasProblem(validate(text), /gamma-gone/));
+  });
+
+  test("draft emits provider-specific reasoningEffort for a supported builder target", () => {
+    const current = sheetOf("architect: auto", "builder: providerB/beta-lite", "reviewer: providerA/delta-pro");
+    const large = draft("large", current);
+    assert.deepEqual(roleLines(large.text), [
+      "architect: auto",
+      "builder: providerB/beta-lite reasoningEffort=medium",
+      "reviewer: providerA/delta-pro",
+    ]);
+    assert.deepEqual(validate(large.text), { problems: [], warnings: [] });
+
+    const medium = draft("medium", current);
+    assert.deepEqual(roleLines(medium.text), [
+      "architect: auto",
+      "builder: providerB/beta-lite reasoningEffort=low",
+      "reviewer: providerA/delta-pro",
+    ]);
+    assert.deepEqual(validate(medium.text), { problems: [], warnings: [] });
   });
 });
 
@@ -447,6 +475,7 @@ describe("checkSheet grammar", () => {
       [" architect: auto", /line 3: not a "<role>: <value>" line/],
       ["**architect**: auto", /not a "<role>: <value>" line/],
       ["director: auto", /"director" is not an hstack role/],
+      ["visual: auto", /"visual" is not an hstack role \(expected architect, builder, or reviewer\)/],
       ["architect, builder: auto", /"architect, builder" is not an hstack role/],
       ["builder: auto, providerB/beta-lite", /builder: takes one entry, not a list/],
       ["builder: providerB", /builder: .*not a <provider>\/<model> target/],
@@ -503,7 +532,7 @@ describe("checkSheet grammar", () => {
   });
 
   test("aliases are fine for non-reviewer roles", () => {
-    assert.deepEqual(check(sheetOf("architect: auto", "builder: inherit-parent", "visual: auto"), null).problems, []);
+    assert.deepEqual(check(sheetOf("architect: auto", "builder: inherit-parent"), null).problems, []);
   });
 });
 
@@ -515,14 +544,15 @@ describe("checkSheet defaults", () => {
     assert.ok(hasProblem(result, /^models\.md: .*reviewer: cannot be inherit-parent/));
     assert.ok(hasProblem(result, /^models\.md: .*not a "<role>: <value>" line/));
     assert.ok(hasProblem(result, /^models\.md: no default for "builder"/));
-    assert.ok(hasProblem(result, /^models\.md: no default for "visual"/));
   });
 
   test("a default the catalog cannot run is reported only when no line overrides it", () => {
-    const defaults = parseSheet(DEFAULTS_MD.split("\n").slice(3, 7).join("\n").replace("beta-lite", "beta-0-gone"));
+    const defaults = parseSheet(
+      DEFAULTS_MD.split("\n").slice(3, 6).join("\n").replace("architect: providerA/alpha-main", "architect: providerA/alpha-0-gone"),
+    );
     const result = checkSheet(parseSheet(""), { defaults, catalog: CATALOG });
-    assert.ok(hasProblem(result, /^visual \(no line, default\): model "beta-0-gone"/));
-    const overridden = checkSheet(sheetOf("visual: providerB/beta-lite reasoningEffort=low"), { defaults, catalog: CATALOG });
+    assert.ok(hasProblem(result, /^architect \(no line, default\): model "alpha-0-gone"/));
+    const overridden = checkSheet(sheetOf("architect: providerA/alpha-lite effort=low"), { defaults, catalog: CATALOG });
     assert.deepEqual(overridden.problems, []);
   });
 });
@@ -548,8 +578,8 @@ describe("checkSheet catalog", () => {
   });
 
   test("a disabled provider is a problem, without a catalog it is not checked", () => {
-    const sheet = sheetOf("visual: providerDisabled/zeta-build");
-    assert.ok(hasProblem(check(sheet), /visual: provider "providerDisabled" cannot run a child task \(Provider instance is disabled\.\)/));
+    const sheet = sheetOf("architect: providerDisabled/zeta-build");
+    assert.ok(hasProblem(check(sheet), /architect: provider "providerDisabled" cannot run a child task \(Provider instance is disabled\.\)/));
     assert.deepEqual(check(sheet, null).problems, []);
   });
 
@@ -611,16 +641,14 @@ describe("draftSheet", () => {
     assert.deepEqual(notes, []);
   });
 
-  test("medium and small lower architect, builder, and visual; reviewer never gets an effort", () => {
+  test("medium and small lower architect and builder; reviewer never gets an effort", () => {
     assert.deepEqual(roleLines(draft("medium").text), [
       "architect: providerA/alpha-main effort=high",
       "builder: providerA/alpha-main effort=low",
-      "visual: providerB/beta-lite reasoningEffort=low",
     ]);
     assert.deepEqual(roleLines(draft("small").text), [
       "architect: providerA/alpha-main effort=medium",
       "builder: providerA/alpha-main effort=low",
-      "visual: providerB/beta-lite reasoningEffort=low",
     ]);
   });
 
@@ -645,14 +673,12 @@ describe("draftSheet", () => {
     const current = sheetOf(
       "architect: auto",
       "builder: providerC/gamma-main thought_level=high",
-      "visual: inherit-parent",
       "reviewer: providerA/delta-pro",
     );
     const { text } = draft("medium", current);
     assert.deepEqual(roleLines(text), [
       "architect: auto",
       "builder: providerC/gamma-main thought_level=low",
-      "visual: inherit-parent",
       "reviewer: providerA/delta-pro",
     ]);
     assert.deepEqual(check(parseSheet(text)).problems, []);
@@ -693,15 +719,17 @@ describe("draftSheet", () => {
     const current = sheetOf(
       "  builder: auto",
       "director: auto",
-      "visual: auto",
       "visual: providerB/beta-lite reasoningEffort=low",
+      "architect: auto",
+      "architect: providerC/gamma-main thought_level=low",
       "reviewer: auto",
-      "architect: auto, inherit-parent",
       "builder: providerB",
     );
     const { text, notes } = draft("large", current);
-    assert.deepEqual(roleLines(text), ["visual: auto"]);
+    assert.deepEqual(roleLines(text), ["architect: auto"]);
     assert.equal(notes.filter((n) => n.startsWith("note: dropped line")).length, 6);
+    const listDrop = draft("large", sheetOf("builder: auto, inherit-parent"));
+    assert.ok(listDrop.notes.some((n) => /dropped line .* takes one entry, not a list/.test(n)));
   });
 
   test("invalid options on the default target are replaced by the budget effort", () => {
@@ -745,7 +773,7 @@ describe("hstack-sheet CLI", () => {
         ],
       }],
     }));
-    const current = file("selected.md", "architect: local/north\nbuilder: local/north\nvisual: auto\nreviewer: local/south\n");
+    const current = file("selected.md", "architect: local/north\nbuilder: local/north\nreviewer: local/south\n");
     const args = ["draft", "--budget", "medium", "--catalog", catalog];
     assert.equal(read().status, 1);
     const result = run([...args, "--current", current]);
@@ -753,7 +781,6 @@ describe("hstack-sheet CLI", () => {
     assert.deepEqual(roleLines(result.stdout), [
       "architect: local/north effort=high",
       "builder: local/north effort=low",
-      "visual: auto",
       "reviewer: local/south",
     ]);
     const candidate = file("local-candidate.md", result.stdout);
@@ -778,7 +805,7 @@ describe("hstack-sheet CLI", () => {
 
   test("check with a catalog prints warnings before ok", () => {
     const catalog = file("catalog.json", JSON.stringify(CATALOG));
-    const sheet = file("warn.md", "architect: auto\nbuilder: providerB/beta-main\nvisual: auto\nreviewer: providerA/alpha-lite\n");
+    const sheet = file("warn.md", "architect: auto\nbuilder: providerB/beta-main\nreviewer: providerA/alpha-lite\n");
     const r = run(["check", sheet, "--catalog", catalog]);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     const out = r.stdout.trim().split("\n");
@@ -845,7 +872,7 @@ describe("hstack-sheet CLI", () => {
   });
 
   test("a catalog with a UTF-8 BOM parses and is checked", () => {
-    const sheet = file("bomc.md", "architect: auto\nbuilder: auto\nvisual: auto\nreviewer: p/x\n");
+    const sheet = file("bomc.md", "architect: auto\nbuilder: auto\nreviewer: p/x\n");
     const json = '{"providers":[{"providerInstanceId":"p","canRunChildTask":true,"models":[{"id":"x","options":[{"id":"effort","values":["medium","xhigh"]}]}]}]}';
     const bom = file("bomc.json", Buffer.concat([BOM8, Buffer.from(json)]));
     const r = run(["check", sheet, "--catalog", bom]);
@@ -880,7 +907,7 @@ describe("hstack-sheet CLI", () => {
     const r = run(["draft", "--budget", "large", "--catalog", catalog, "--current", current]);
     assert.equal(r.status, 0, r.stderr);
     assert.equal(roleLines(r.stdout)[0], "architect: providerC/gamma-lite thought_level=high");
-    assert.equal(roleLines(r.stdout).length, 4);
+    assert.equal(roleLines(r.stdout).length, 3);
     assert.match(r.stderr, /^note: architect: .*clamped/m);
     const recheck = run(["check", file("cand.md", r.stdout), "--catalog", catalog]);
     assert.equal(recheck.status, 0, recheck.stdout);
