@@ -45,6 +45,12 @@ To install into a single project-local directory (e.g. Codex `.agents/skills/`):
 GEMINI_SKILLS_DIR="/absolute/path/to/project/.agents/skills" ./install.sh
 ```
 
+To install with Korean one-sentence descriptions for slash-command menus (default is English, `--lang en`):
+
+```bash
+./install.sh --lang ko
+```
+
 Run `./install.sh --help` for `T3CODE_HOME` and upgrade details (earlier `omo-*` and `my-orchestration` skills are archived to `hstack-legacy.*` next to the skills directory). An existing `~/.config/oh-my-orchestration/models.md` is never modified and stays in use until `/hstack:setup` saves a new sheet.
 
 </details>

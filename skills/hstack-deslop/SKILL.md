@@ -1,6 +1,6 @@
 ---
 name: hstack:deslop
-description: Remove AI-generated code slop and clean up code style
+description: "Remove AI-generated code slop and clean up branch style"
 disable-model-invocation: true
 ---
 

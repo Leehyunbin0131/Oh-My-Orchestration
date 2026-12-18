@@ -1,6 +1,6 @@
 ---
 name: hstack:teach
-description: "Explain a body of work plainly so a person actually understands it. Runs the `hstack:how` and `hstack:why` skills and weaves what they find into one clear explanation. Use for 'teach me this', 'help me really understand X', 'explain this change or subsystem to me'."
+description: "Combine how and why analysis into one plain explanation"
 disable-model-invocation: true
 ---
 

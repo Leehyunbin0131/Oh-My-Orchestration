@@ -1,6 +1,6 @@
 ---
 name: hstack:sharpen
-description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /hstack:sharpen."
+description: "Deepen a task with expert criteria and rewrite the prompt"
 disable-model-invocation: true
 ---
 

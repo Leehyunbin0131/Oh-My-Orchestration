@@ -1,6 +1,6 @@
 ---
 name: hstack:statechart
-description: "Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report shortest bug paths for TLA+, and plain-English lemma graphs, proof trees, gaps, failing steps, native code, and custom axioms for Lean 4. Use for /hstack:statechart."
+description: "Run TLA+ or Lean 4 checks and render counterexamples as Mermaid"
 disable-model-invocation: true
 ---
 

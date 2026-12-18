@@ -1,6 +1,6 @@
 ---
 name: hstack:how
-description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use hstack:why for motivation."
+description: "Explain subsystem flow, architecture, and ownership (read-only)"
 disable-model-invocation: true
 ---
 

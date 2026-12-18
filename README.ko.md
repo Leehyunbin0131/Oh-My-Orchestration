@@ -45,6 +45,12 @@ cd hstack
 GEMINI_SKILLS_DIR="/absolute/path/to/project/.agents/skills" ./install.sh
 ```
 
+T3 `/` 메뉴 등에 표시되는 스킬 설명을 한국어 한 문장으로 설치하려면(기본값은 영어 `--lang en`):
+
+```bash
+./install.sh --lang ko
+```
+
 `T3CODE_HOME` 및 업그레이드 옵션은 `./install.sh --help`로 확인할 수 있습니다(구버전 `omo-*`·`my-orchestration` 스킬은 스킬 디렉터리 옆 `hstack-legacy.*`로 자동 아카이브됩니다). 기존 `~/.config/oh-my-orchestration/models.md`는 수정하지 않으며, `/hstack:setup`으로 새 설정을 저장하기 전까지 계속 읽습니다.
 
 </details>

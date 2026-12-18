@@ -1,6 +1,6 @@
 ---
 name: hstack:what-did-i-get-done
-description: Summarize authored commits over a user-specified time period into a concise update
+description: "Summarize your authored commits over a chosen time period"
 disable-model-invocation: true
 ---
 

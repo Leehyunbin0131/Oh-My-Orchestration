@@ -2,6 +2,15 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LANG_CODE="${HSTACK_LANG:-en}"
+TMP_DIR=""
+
+cleanup() {
+  if [[ -n "$TMP_DIR" && -d "$TMP_DIR" ]]; then
+    rm -rf -- "$TMP_DIR"
+  fi
+}
+trap cleanup EXIT
 
 usage() {
   cat <<'EOF'
@@ -11,17 +20,32 @@ Install hstack skills into ~/.claude/skills/, ~/.codex/skills/,
 and each detected T3 Code Antigravity profile's config/skills/ directory.
 Set T3CODE_HOME for a custom T3 Code home (default: ~/.t3).
 Set GEMINI_SKILLS_DIR to install into a single directory.
+Set HSTACK_LANG=ko (or pass --lang ko) for Korean skill descriptions.
 Earlier omo-* and my-orchestration installs are moved to hstack-legacy.*
 next to the skills directory.
 
 Options:
   (default)       Install hstack:mode, its library, and all on-demand hstack skills
+  --lang en|ko    Language for installed skill descriptions (default: en)
   -h, --help      Show this help message
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --lang)
+      if [[ $# -lt 2 || -z "$2" ]]; then
+        echo "Error: --lang requires a value (en or ko)" >&2
+        usage >&2
+        exit 1
+      fi
+      LANG_CODE="$2"
+      shift 2
+      ;;
+    --lang=*)
+      LANG_CODE="${1#--lang=}"
+      shift
+      ;;
     -h|--help)
       usage
       exit 0
@@ -33,6 +57,92 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+case "$LANG_CODE" in
+  en|ko) ;;
+  *)
+    echo "Error: unsupported language '$LANG_CODE' (expected: en or ko)" >&2
+    usage >&2
+    exit 1
+    ;;
+esac
+
+if [[ "$LANG_CODE" != "en" ]]; then
+  TMP_DIR="$(mktemp -d)"
+fi
+
+lookup_localized_description() {
+  local lang="$1"
+  local target_name="$2"
+  local table="$SCRIPT_DIR/templates/descriptions.$lang.tsv"
+  local key val
+
+  if [[ ! -f "$table" ]]; then
+    echo "Error: description table not found at $table" >&2
+    exit 1
+  fi
+
+  while IFS=$'\t' read -r key val || [[ -n "$key" ]]; do
+    [[ -z "$key" || "$key" == \#* ]] && continue
+    val="${val%$'\r'}"
+    if [[ "$key" == "$target_name" ]]; then
+      printf '%s\n' "$val"
+      return 0
+    fi
+  done < "$table"
+
+  echo "Error: missing $lang description for '$target_name' in $table" >&2
+  exit 1
+}
+
+render_skill_md() {
+  local src="$1"
+  local desc="$2"
+  local out="$3"
+  local escaped="${desc//\\/\\\\}"
+  escaped="${escaped//\"/\\\"}"
+  local state="start"
+  local replaced=0
+  local line
+
+  {
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      if [[ "$state" == "start" && "$line" == "---" ]]; then
+        state="fm"
+        printf '%s\n' "$line"
+      elif [[ "$state" == "fm" || "$state" == "fm_desc" ]]; then
+        if [[ "$state" == "fm_desc" ]]; then
+          if [[ "$line" == "---" ]]; then
+            state="body"
+            printf '%s\n' "$line"
+            continue
+          elif [[ "$line" == [[:space:]]* ]]; then
+            continue
+          else
+            state="fm"
+          fi
+        fi
+        if [[ "$line" == "---" ]]; then
+          state="body"
+          printf '%s\n' "$line"
+        elif [[ "$line" == description:* ]]; then
+          printf 'description: "%s"\n' "$escaped"
+          replaced=1
+          state="fm_desc"
+        else
+          printf '%s\n' "$line"
+        fi
+      else
+        printf '%s\n' "$line"
+      fi
+    done
+  } < "$src" > "$out"
+
+  if (( replaced == 0 )); then
+    echo "Error: frontmatter description not found in $src" >&2
+    exit 1
+  fi
+}
 
 install_skill() {
   local skills_root="$1"
@@ -47,11 +157,26 @@ install_skill() {
     exit 1
   fi
 
+  local src_skill="$src"
+  if [[ "$LANG_CODE" != "en" ]]; then
+    src_skill="$TMP_DIR/$name.SKILL.md"
+    if [[ ! -f "$src_skill" ]]; then
+      local desc
+      desc="$(lookup_localized_description "$LANG_CODE" "$name")"
+      render_skill_md "$src" "$desc" "$src_skill"
+    fi
+  fi
+
   mkdir -p "$dest_dir"
 
-  local file backup
+  local file src_file backup
   for file in SKILL.md models.md; do
-    if [[ -f "$src_dir/$file" && -f "$dest_dir/$file" ]] && ! cmp -s "$src_dir/$file" "$dest_dir/$file"; then
+    if [[ "$file" == "SKILL.md" ]]; then
+      src_file="$src_skill"
+    else
+      src_file="$src_dir/$file"
+    fi
+    if [[ -f "$src_file" && -f "$dest_dir/$file" ]] && ! cmp -s "$src_file" "$dest_dir/$file"; then
       backup="$dest_dir/$file.bak.$(date +%Y%m%d%H%M%S)"
       cp "$dest_dir/$file" "$backup"
       echo "Backed up existing $name/$file to $backup"
@@ -59,6 +184,9 @@ install_skill() {
   done
 
   cp -RPp "$src_dir/." "$dest_dir/"
+  if [[ "$LANG_CODE" != "en" ]]; then
+    cp "$src_skill" "$dest"
+  fi
   echo "Installed $name skill to $dest"
 }
 
@@ -102,6 +230,9 @@ if [[ -n "${GEMINI_SKILLS_DIR:-}" ]]; then
   skills_roots=("$GEMINI_SKILLS_DIR")
 else
   skills_roots=("$HOME/.claude/skills" "$HOME/.codex/skills")
+  if [[ -d "$HOME/.gemini/config" ]]; then
+    skills_roots+=("$HOME/.gemini/config/skills")
+  fi
   for profile_config in "${T3CODE_HOME:-$HOME/.t3}"/userdata/providers/antigravity/*/config; do
     if [[ -d "$profile_config" ]]; then
       skills_roots+=("$profile_config/skills")

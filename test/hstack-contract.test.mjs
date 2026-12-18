@@ -11,6 +11,7 @@ import {
   checkBriefTemplates,
   checkLeavesMatrix,
   checkLegacyBrand,
+  checkLocalizedDescriptions,
   checkMarkdownLinks,
   checkReadmeCounts,
   checkReadonlySubagent,
@@ -37,6 +38,10 @@ const CORE_MARKDOWN_FILES = [
 describe("repository structural contracts", () => {
   test("every skills/hstack-* directory has matching frontmatter name, disable-model-invocation, and openai.yaml", () => {
     assert.deepEqual(checkSkillManifests(SKILLS_DIR), []);
+  });
+
+  test("templates/descriptions.ko.tsv has 1-to-1 parity with skills/hstack-* and single-line descriptions", () => {
+    assert.deepEqual(checkLocalizedDescriptions(SKILLS_DIR, join(REPO_ROOT, "templates", "descriptions.ko.tsv")), []);
   });
 
   test("all relative markdown links and anchors across core docs resolve", () => {
@@ -228,5 +233,20 @@ describe("contract checks fail on real violations", () => {
     assert.equal(problems.length, 2);
     assert.ok(problems.some((p) => /on-demand skills/.test(p)));
     assert.ok(problems.some((p) => /principles/.test(p)));
+  });
+
+  test("checkLocalizedDescriptions flags missing, unknown, duplicate, and empty entries", () => {
+    const tsv = [
+      "# sample",
+      "hstack-mode\t설명",
+      "hstack-mode\t중복",
+      "hstack-ghost\t없는 스킬",
+      "hstack-setup\t",
+    ].join("\n");
+    const problems = checkLocalizedDescriptions(SKILLS_DIR, "descriptions.ko.tsv", tsv);
+    assert.ok(problems.some((p) => p.includes('duplicate entry "hstack-mode"')));
+    assert.ok(problems.some((p) => p.includes('unknown skill "hstack-ghost"')));
+    assert.ok(problems.some((p) => p.includes('empty description for "hstack-setup"')));
+    assert.ok(problems.some((p) => p.includes('missing localized description for "hstack-bro"')));
   });
 });

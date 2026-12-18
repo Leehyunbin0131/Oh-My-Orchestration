@@ -1,6 +1,6 @@
 ---
 name: hstack:typescript-best-practices
-description: TypeScript best practices. Use when reading or editing any .ts or .tsx file.
+description: "Apply strict TypeScript and type-system discipline to edits"
 paths: ["**/*.ts", "**/*.tsx"]
 disable-model-invocation: true
 ---
