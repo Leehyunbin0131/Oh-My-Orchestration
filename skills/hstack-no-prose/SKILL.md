@@ -1,6 +1,6 @@
 ---
 name: hstack:no-prose
-description: "Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation. Use for /hstack:no-prose."
+description: "Replace enforceable agent prose with code, types, or tests"
 disable-model-invocation: true
 ---
 

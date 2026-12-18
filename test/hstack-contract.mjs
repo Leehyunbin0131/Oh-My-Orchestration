@@ -383,3 +383,52 @@ export function checkReadmeCounts(readmeText, skillsDir) {
   }
   return problems;
 }
+
+export function checkLocalizedDescriptions(skillsDir, tsvPath, text = null) {
+  const problems = [];
+  const entries = readdirSync(skillsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name.startsWith("hstack-"))
+    .map((d) => d.name)
+    .sort();
+  const skillSet = new Set(entries);
+
+  for (const dir of entries) {
+    const skillPath = join(skillsDir, dir, "SKILL.md");
+    if (!existsSync(skillPath)) continue;
+    const fm = parseFrontmatter(readFileSync(skillPath, "utf8"));
+    if (fm !== null && !/^description:\s*\S.+$/m.test(fm)) {
+      problems.push(`${dir}/SKILL.md: frontmatter must define a non-empty single-line description`);
+    }
+  }
+
+  const content = text ?? readFileSync(tsvPath, "utf8");
+  const seen = new Set();
+  const lines = String(content).split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (!line.trim() || line.trimStart().startsWith("#")) continue;
+    const parts = line.split("\t");
+    if (parts.length !== 2) {
+      problems.push(`${tsvPath}:${i + 1}: expected "skill-dir<TAB>description"`);
+      continue;
+    }
+    const [key, desc] = parts;
+    if (!desc.trim()) {
+      problems.push(`${tsvPath}:${i + 1}: empty description for "${key}"`);
+    }
+    if (seen.has(key)) {
+      problems.push(`${tsvPath}:${i + 1}: duplicate entry "${key}"`);
+    }
+    seen.add(key);
+    if (!skillSet.has(key)) {
+      problems.push(`${tsvPath}:${i + 1}: unknown skill "${key}" not found under skills/`);
+    }
+  }
+
+  for (const dir of entries) {
+    if (!seen.has(dir)) {
+      problems.push(`${tsvPath}: missing localized description for "${dir}"`);
+    }
+  }
+  return problems;
+}

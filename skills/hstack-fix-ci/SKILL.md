@@ -1,6 +1,6 @@
 ---
 name: hstack:fix-ci
-description: Find failing PR checks, inspect logs or external check links, and apply focused fixes
+description: "Inspect failing PR checks and apply focused fixes to green"
 disable-model-invocation: true
 ---
 

@@ -1,8 +1,6 @@
 ---
 name: hstack:mode
-description: >-
-  Direct an engineering task with risk-based routing, worker handoffs, independent
-  verification, and review. Activate only on direct user invocation.
+description: "Direct tasks with risk routing, delegation, and verification"
 disable-model-invocation: true
 ---
 

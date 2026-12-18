@@ -1,6 +1,6 @@
 ---
 name: hstack:make-pr-easy-to-review
-description: Prepare PRs for review by cleaning noisy history, improving PR descriptions, and adding reviewer guidance without changing code behavior. Use for "make this easy to review", "tidy this PR", "clean up commits", or "annotate the diff".
+description: "Tidy commits, PR description, and reviewer guide safely"
 disable-model-invocation: true
 ---
 

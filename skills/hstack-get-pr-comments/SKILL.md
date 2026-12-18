@@ -1,6 +1,6 @@
 ---
 name: hstack:get-pr-comments
-description: Fetch and summarize review comments from the active pull request
+description: "Fetch and summarize review comments from the active PR"
 disable-model-invocation: true
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: hstack:setup
-description: "Choose T3 providers, models and a reasoning budget for this machine. Run /hstack:setup on first use or to update the local delegate settings."
+description: "Configure local T3 delegate models and reasoning budget"
 disable-model-invocation: true
 ---
 

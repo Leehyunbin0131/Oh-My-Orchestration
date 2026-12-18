@@ -1,6 +1,6 @@
 ---
 name: hstack:reframe
-description: "Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them. Use for /hstack:reframe."
+description: "Teach domain terms for your problem and rewrite the prompt"
 disable-model-invocation: true
 ---
 

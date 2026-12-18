@@ -1,6 +1,6 @@
 ---
 name: hstack:why
-description: "Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. Returns a cited read on decisions and tradeoffs. Use hstack:how for runtime behavior."
+description: "Trace design rationale and tradeoffs from commits and PRs"
 disable-model-invocation: true
 ---
 

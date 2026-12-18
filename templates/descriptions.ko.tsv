@@ -1,0 +1,33 @@
+# Korean one-sentence descriptions for T3 / slash-command menus (used by ./install.sh --lang ko)
+hstack-architect	코드를 작성하기 전에 관련 시스템을 추적해 타입·시그니처·모듈 경계와 소유권 구조를 먼저 설계합니다.
+hstack-benchmark-checklist	성능 개선이나 회귀 수치를 보고하기 전에 병목·반복성·실제 작업 수행 여부 등 벤치마크 신뢰성을 점검합니다.
+hstack-blast-radius	작아 보이는 변경이 diff 바깥에서 깨뜨릴 수 있는 지점을 찾아 실제 코드 실행으로 안전성을 검증합니다.
+hstack-bro	직전 메시지를 전문 용어와 장황한 표현 없이 사람이 바로 이해할 수 있는 쉬운 말로 다시 설명합니다.
+hstack-correct	에이전트가 반복하는 실수를 문서 추가 대신 아키텍처·타입·린트·테스트 규칙으로 승격해 재발을 막습니다.
+hstack-create-formal-verification-skill	레이스·재시도·상태 머신·파서처럼 테스트만으로 부족한 핵심 코드의 속성을 증명하는 로컬 형식 검증 스킬을 생성합니다.
+hstack-create-verification-skill	실제 앱(UI·CLI·서비스)을 사용자처럼 실행해 동작을 증거로 증명하는 프로젝트 로컬 검증 스킬을 생성합니다.
+hstack-deslop	동작을 바꾸지 않으면서 브랜치에 들어간 AI 특유의 불필요한 방어 코드·중복·스타일 군더더기를 정리합니다.
+hstack-fix-ci	실패한 PR 체크 로그를 분석해 일시 오류와 코드 원인을 구분하고, 최소 수정으로 CI를 통과시킵니다.
+hstack-fix-merge-conflicts	브랜치의 머지 충돌을 비대화형으로 안전하게 해결하고 빌드와 테스트 통과까지 검증합니다.
+hstack-get-pr-comments	현재 열린 PR에 달린 리뷰 코멘트를 가져와 바로 조치할 수 있도록 핵심만 요약합니다.
+hstack-how	코드를 수정하지 않고 서브시스템의 동작 흐름, 아키텍처, 패키지 소유권과 계층 구조를 분석해 설명합니다.
+hstack-in-your-own-words	작업을 시작하기 전에 에이전트가 내가 달성하려는 목표와 풀려는 문제를 자기 말로 먼저 되짚어 확인합니다.
+hstack-interrogate	변경 사항이나 설계를 적대적으로 파고들어 실제 실행으로 재현·증명된 결함만 수정 없이 보고합니다.
+hstack-ketchup	마지막 메시지 이후 이 대화에서 바뀐 내용을 쉬운 말로 정리하고 내가 결정해야 할 항목을 한눈에 보여줍니다.
+hstack-maintain-formal-verification-skill	코드 변경 후 로컬 형식 검증 모델과 증명을 최신 코드에 맞게 갱신하고, 실패가 모델 드리프트인지 실제 버그인지 가립니다.
+hstack-maintain-verification-skill	로컬 검증 스킬과 피처 맵을 소스 코드 및 실제 앱 실행과 대조 감사해 어긋난 부분을 바로잡습니다.
+hstack-make-pr-easy-to-review	코드 동작을 바꾸지 않으면서 지저분한 커밋 히스토리, PR 설명, 리뷰어 가이드를 읽기 쉽게 정돈합니다.
+hstack-mode	리스크 분류·적재적소 위임·실제 표면 검증·교차 모델 리뷰로 엔지니어링 작업을 끝까지 책임지고 진행합니다.
+hstack-no-prose	에이전트용 마크다운 산문 규칙을 감사해 강제 가능한 규칙은 코드·타입·린트·테스트로 옮기고 불필요한 문장을 덜어냅니다.
+hstack-recall	작업을 재개하기 전에 최근 T3 스레드 대화, 현재 작업 상태, 공유 기록을 모아 간결한 현황 브리프로 복원합니다.
+hstack-reflect	현재 T3 스레드 전체 대화에서 반복될 교훈과 누락을 추출해 기존 스킬 파일의 구체적인 개선안으로 반영합니다.
+hstack-reframe	내가 만들려는 문제의 정확한 전문 용어와 인접 분야의 해법을 알려주고 그 용어로 프롬프트를 다시 써 줍니다.
+hstack-setup	이 머신에서 hstack이 역할별(Architect·Builder·Reviewer)로 사용할 T3 위임 모델과 추론 예산을 설정합니다.
+hstack-sharpen	과제의 범위를 키우지 않고 전문가 기준·원천 자료·검증 기준을 짚어 더 깊이 있는 프롬프트로 다시 작성합니다.
+hstack-show-me-your-work	장시간·무인 작업 중 내린 의사결정과 근거·결과를 나중에 검토할 수 있는 TSV 로그로 기록합니다.
+hstack-statechart	TLA+(TLC) 모델이나 Lean 4 증명을 실행·검사하고 최단 반례 경로와 증명 구조를 Mermaid 다이어그램으로 시각화합니다.
+hstack-tdd	명확한 로컬 테스트 경로가 있는 버그에서 실패하는 회귀 테스트를 먼저 작성한 뒤 최소 수정으로 통과를 검증합니다.
+hstack-teach	hstack:how(동작 방식)와 hstack:why(설계 이유)를 엮어 변경이나 서브시스템을 이해하기 쉽게 한 번에 설명합니다.
+hstack-typescript-best-practices	TypeScript(.ts/.tsx) 코드를 읽거나 수정할 때 잘못된 상태를 타입으로 막는 엄격한 타입 규율을 적용합니다.
+hstack-what-did-i-get-done	지정한 기간 동안 내가 작성한 커밋 내역을 모아 간결하고 핵심적인 업무 진행 요약으로 정리합니다.
+hstack-why	코드가 아니라 커밋과 PR 기록을 추적해 해당 설계를 선택한 이유, 트레이드오프, 히스토리를 근거와 함께 설명합니다.
